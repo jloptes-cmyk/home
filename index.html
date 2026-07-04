@@ -1047,8 +1047,37 @@
 
     function getSavedCalendarId() { try { return localStorage.getItem("selectedCalendarId") || ""; } catch (e) { return ""; } }
     function setSavedCalendarId(id) { try { localStorage.setItem("selectedCalendarId", id || ""); } catch (e) {} }
-    function getSavedSheetId() { try { return localStorage.getItem("menuSheetId") || FIXED_CONFIG.menuSheetUrl || ""; } catch (e) { return FIXED_CONFIG.menuSheetUrl || ""; } }
-    function getSavedSheetName() { try { return localStorage.getItem("menuSheetName") || FIXED_CONFIG.menuSheetName || ""; } catch (e) { return FIXED_CONFIG.menuSheetName || ""; } }
+    function getSavedSheetId() {
+      try {
+        var saved = (localStorage.getItem("menuSheetId") || "").trim();
+        return saved || FIXED_CONFIG.menuSheetUrl || "";
+      } catch (e) {
+        return FIXED_CONFIG.menuSheetUrl || "";
+      }
+    }
+
+    function setSavedSheetId(value) {
+      try {
+        var clean = (value || "").trim() || FIXED_CONFIG.menuSheetUrl || "";
+        localStorage.setItem("menuSheetId", clean);
+      } catch (e) {}
+    }
+
+    function getSavedSheetName() {
+      try {
+        var saved = (localStorage.getItem("menuSheetName") || "").trim();
+        return saved || FIXED_CONFIG.menuSheetName || "";
+      } catch (e) {
+        return FIXED_CONFIG.menuSheetName || "";
+      }
+    }
+
+    function setSavedSheetName(value) {
+      try {
+        var clean = (value || "").trim() || FIXED_CONFIG.menuSheetName || "";
+        localStorage.setItem("menuSheetName", clean);
+      } catch (e) {}
+    }
 
     function normalizeTextForMatch(text) {
       return String(text || "")
@@ -1130,8 +1159,8 @@
     }
 
     function loadMenuData() {
-      var sheetId = getSavedSheetId();
-      var sheetName = getSavedSheetName();
+      var sheetId = (getSavedSheetId() || FIXED_CONFIG.menuSheetUrl || "").trim();
+      var sheetName = (getSavedSheetName() || FIXED_CONFIG.menuSheetName || "").trim();
 
       if (!sheetId) {
         menuCache = { configured: false, message: "Falta configurar el Google Sheets de A la mesa.", days: [] };
@@ -1141,10 +1170,22 @@
 
       runServer("getMenuData", [sheetId, sheetName], function(payload) {
         menuCache = payload || { configured: false, days: [] };
+      }, function(err) {
+        menuCache = {
+          configured: false,
+          message: "Error cargando A la mesa: " + (err && err.message ? err.message : "No se pudo conectar"),
+          days: []
+        };
       });
 
       runServer("getTodayMenu", [sheetId, sheetName], function(payload) {
         todayMenuCache = payload || { configured: false, day: null };
+      }, function(err) {
+        todayMenuCache = {
+          configured: false,
+          day: null,
+          message: "Error cargando menú de hoy"
+        };
       });
     }
 
@@ -1458,10 +1499,8 @@
         setSavedCalendarId(calendarSelect.value);
       }
 
-      try {
-        localStorage.setItem("menuSheetId", document.getElementById("sheetIdInput").value.trim());
-        localStorage.setItem("menuSheetName", document.getElementById("sheetNameInput").value.trim());
-      } catch(e) {}
+      setSavedSheetId(document.getElementById("sheetIdInput").value);
+      setSavedSheetName(document.getElementById("sheetNameInput").value);
 
       if (status) status.textContent = "Guardado. Cargando calendarios...";
       loadCalendarList();
@@ -1477,10 +1516,10 @@
       closeButtons[c].addEventListener("click", function() { closeModal(this.getAttribute("data-close")); });
     }
 
-    if (!localStorage.getItem("casaClockBackendUrl")) setSavedBackendUrl(FIXED_CONFIG.backendUrl);
-    if (!localStorage.getItem("casaClockApiToken")) setSavedApiToken(FIXED_CONFIG.apiToken);
-    if (!localStorage.getItem("menuSheetId")) setSavedSheetId(FIXED_CONFIG.menuSheetUrl);
-    if (!localStorage.getItem("menuSheetName")) setSavedSheetName(FIXED_CONFIG.menuSheetName);
+    setSavedBackendUrl(getSavedBackendUrl() || FIXED_CONFIG.backendUrl);
+    setSavedApiToken(getSavedApiToken() || FIXED_CONFIG.apiToken);
+    setSavedSheetId(getSavedSheetId() || FIXED_CONFIG.menuSheetUrl);
+    setSavedSheetName(getSavedSheetName() || FIXED_CONFIG.menuSheetName);
     setupFullscreenMode();
     updateClock();
     loadWeather();

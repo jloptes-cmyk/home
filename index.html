@@ -692,14 +692,14 @@
           <label for="calendarSelect">Calendario</label>
           <div>
             <select id="calendarSelect"><option value="">Primero guarda la URL backend</option></select>
-            <div class="hint" id="calendarStatus">Pega la URL /exec de Apps Script, pulsa Guardar y después aparecerán tus calendarios.</div>
+            <div class="hint" id="calendarStatus">La configuración fija ya viene incluida. El calendario PETRUSHKA & CHESNOK se seleccionará automáticamente.</div>
           </div>
         </div>
         <div class="setting-row">
           <label for="sheetIdInput">Google Sheets de A la mesa</label>
           <div>
             <input id="sheetIdInput" placeholder="Pega aquí la URL o ID del Google Sheet que usa A la mesa">
-            <div class="hint">Pega la URL del mismo Google Sheets que ya usa A la mesa. Casa Clock leerá directamente el JSON guardado por la app, normalmente en Datos!A1.</div>
+            <div class="hint">El Google Sheets de A la mesa ya viene configurado. Casa Clock leerá directamente el JSON guardado por la app en Datos!A1.</div>
           </div>
         </div>
         <div class="setting-row">
@@ -756,6 +756,14 @@
       menuRefreshMs: 5 * 60 * 1000
     };
 
+    var FIXED_CONFIG = {
+      backendUrl: "https://script.google.com/macros/s/AKfycbxPVoxRIPWBIapAJAuvIHIH1LJrPrEi65HBc3tVksurmlb5gLnhAC7n_k_Mya2IjS6kcg/exec",
+      apiToken: "cc_EBJCfAVphdkeS846DE26nwY",
+      menuSheetUrl: "https://docs.google.com/spreadsheets/d/1KX4C7UoiZ4E0tmWZs0EFdPdbxZoexBBc82EUcWg3qPE/edit?gid=1696023675#gid=1696023675",
+      menuSheetName: "Datos",
+      calendarName: "PETRUSHKA & CHESNOK"
+    };
+
     var digitIds = ["h1", "h2", "m1", "m2"];
     var lastClockValue = "";
     var lastWeather = null;
@@ -804,7 +812,7 @@
 
 
     function getSavedBackendUrl() {
-      return localStorage.getItem("casaClockBackendUrl") || "";
+      return localStorage.getItem("casaClockBackendUrl") || FIXED_CONFIG.backendUrl || "";
     }
 
     function setSavedBackendUrl(value) {
@@ -812,7 +820,7 @@
     }
 
     function getSavedApiToken() {
-      return localStorage.getItem("casaClockApiToken") || "";
+      return localStorage.getItem("casaClockApiToken") || FIXED_CONFIG.apiToken || "";
     }
 
     function setSavedApiToken(value) {
@@ -1039,8 +1047,16 @@
 
     function getSavedCalendarId() { try { return localStorage.getItem("selectedCalendarId") || ""; } catch (e) { return ""; } }
     function setSavedCalendarId(id) { try { localStorage.setItem("selectedCalendarId", id || ""); } catch (e) {} }
-    function getSavedSheetId() { try { return localStorage.getItem("menuSheetId") || ""; } catch (e) { return ""; } }
-    function getSavedSheetName() { try { return localStorage.getItem("menuSheetName") || ""; } catch (e) { return ""; } }
+    function getSavedSheetId() { try { return localStorage.getItem("menuSheetId") || FIXED_CONFIG.menuSheetUrl || ""; } catch (e) { return FIXED_CONFIG.menuSheetUrl || ""; } }
+    function getSavedSheetName() { try { return localStorage.getItem("menuSheetName") || FIXED_CONFIG.menuSheetName || ""; } catch (e) { return FIXED_CONFIG.menuSheetName || ""; } }
+
+    function normalizeTextForMatch(text) {
+      return String(text || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
 
     function loadCalendarList() {
       var select = document.getElementById("calendarSelect");
@@ -1048,7 +1064,7 @@
 
       if (!getSavedBackendUrl() && !(window.google && google.script && google.script.run)) {
         if (select) select.innerHTML = '<option value="">Falta URL backend</option>';
-        if (status) status.textContent = "Pega la URL /exec de Apps Script y pulsa Guardar.";
+        if (status) status.textContent = "La URL backend no está configurada.";
         return;
       }
 
@@ -1061,17 +1077,28 @@
         function(calendars) {
           calendars = calendars || [];
           var saved = getSavedCalendarId();
+          var fixedName = normalizeTextForMatch(FIXED_CONFIG.calendarName || "");
+          var fixedCalendarId = "";
           select.innerHTML = "";
 
           for (var i = 0; i < calendars.length; i++) {
             var option = document.createElement("option");
             option.value = calendars[i].id;
             option.textContent = calendars[i].name;
+
+            var thisName = normalizeTextForMatch(calendars[i].name || "");
+            if (fixedName && thisName === fixedName) {
+              fixedCalendarId = calendars[i].id;
+            }
+
             if (saved && saved === calendars[i].id) option.selected = true;
             select.appendChild(option);
           }
 
-          if (!saved && calendars.length) {
+          if (fixedCalendarId) {
+            setSavedCalendarId(fixedCalendarId);
+            select.value = fixedCalendarId;
+          } else if (!saved && calendars.length) {
             setSavedCalendarId(calendars[0].id);
             select.value = calendars[0].id;
           }
@@ -1079,8 +1106,10 @@
           if (!calendars.length) {
             select.innerHTML = '<option value="">No se han encontrado calendarios</option>';
             if (status) status.textContent = "Apps Script responde, pero no devuelve calendarios.";
+          } else if (fixedCalendarId) {
+            if (status) status.textContent = "Calendario fijo seleccionado: " + FIXED_CONFIG.calendarName + ".";
           } else {
-            if (status) status.textContent = "Calendarios cargados: " + calendars.length + ". Elige uno y pulsa Guardar.";
+            if (status) status.textContent = "No he encontrado el calendario fijo “" + FIXED_CONFIG.calendarName + "”. Selecciona uno manualmente.";
           }
 
           loadCalendarEvents();
@@ -1448,7 +1477,10 @@
       closeButtons[c].addEventListener("click", function() { closeModal(this.getAttribute("data-close")); });
     }
 
-    if (!getSavedApiToken()) setSavedApiToken("cc_EBJCfAVphdkeS846DE26nwY");
+    if (!localStorage.getItem("casaClockBackendUrl")) setSavedBackendUrl(FIXED_CONFIG.backendUrl);
+    if (!localStorage.getItem("casaClockApiToken")) setSavedApiToken(FIXED_CONFIG.apiToken);
+    if (!localStorage.getItem("menuSheetId")) setSavedSheetId(FIXED_CONFIG.menuSheetUrl);
+    if (!localStorage.getItem("menuSheetName")) setSavedSheetName(FIXED_CONFIG.menuSheetName);
     setupFullscreenMode();
     updateClock();
     loadWeather();

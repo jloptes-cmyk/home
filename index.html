@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#05070D">
   <meta name="application-name" content="Casa Clock">
-  <title>Casa Clock V7.2 · rutina ajustada</title>
+  <title>Casa Clock · música directa</title>
 
   <style>
 
@@ -772,6 +772,8 @@
     </div>
   </div>
 
+  <audio id="musicPlayer" preload="none" playsinline></audio>
+
   <div class="music-toast" id="musicToast"></div>
 
   <div class="fullscreen-hint" id="fullscreenHint">Para pantalla completa: abre esta URL en Safari, toca Compartir y elige “Añadir a pantalla de inicio”. Después ábrela desde el icono.</div>
@@ -825,7 +827,10 @@
     };
 
     var MUSIC_CONFIG = {
-      playlistUrl: "https://192.168.1.50:477/kids-music/audio/playlist.php"
+      playlistUrl: "https://192.168.1.50:477/kids-music/audio/playlist.php",
+      audioBaseUrl: "https://192.168.1.50:477/kids-music/audio/",
+      fallbackTitle: "lleo",
+      fallbackUrl: "https://192.168.1.50:477/kids-music/audio/lleo.mp3"
     };
 
     var digitIds = ["h1", "h2", "m1", "m2"];
@@ -1341,9 +1346,10 @@
 
 
     var musicPlaylist = [];
-    var currentAudio = null;
+    var musicPlaylistLoaded = false;
+    var musicPlaylistLoading = false;
     var currentSongIndex = -1;
-    var lastSongIndex = -1;
+    var lastSongUrl = "";
     var musicIsPlaying = false;
     var musicToastTimer = null;
 
@@ -1360,29 +1366,69 @@
       }, 3200);
     }
 
+    function forceHttpsNasUrl(url) {
+      url = String(url || "").trim();
+      if (!url) return "";
+
+      var marker = "/kids-music/audio/";
+      var markerIndex = url.indexOf(marker);
+
+      if (markerIndex !== -1) {
+        var filePart = url.substring(markerIndex + marker.length);
+        return MUSIC_CONFIG.audioBaseUrl + filePart;
+      }
+
+      if (url.indexOf("http://192.168.1.50:8808/") === 0) {
+        return url.replace("http://192.168.1.50:8808/", "https://192.168.1.50:477/");
+      }
+
+      if (url.indexOf("http://192.168.1.50/") === 0) {
+        return url.replace("http://192.168.1.50/", "https://192.168.1.50:477/");
+      }
+
+      return url;
+    }
+
+    function titleFromUrl(url) {
+      try {
+        return decodeURIComponent(String(url || "").split("/").pop().replace(/\.[^/.]+$/, ""));
+      } catch (e) {
+        return String(url || "").split("/").pop().replace(/\.[^/.]+$/, "");
+      }
+    }
+
     function normalizePlaylistItem(item) {
       if (!item) return null;
 
       if (typeof item === "string") {
+        var fixedStringUrl = forceHttpsNasUrl(item);
         return {
-          title: decodeURIComponent(item.split("/").pop().replace(/\.[^/.]+$/, "")),
-          url: item
+          title: titleFromUrl(fixedStringUrl),
+          url: fixedStringUrl
         };
       }
 
-      if (!item.url) return null;
+      var rawUrl = item.url || item.href || item.file || "";
+      if (!rawUrl && item.name) rawUrl = MUSIC_CONFIG.audioBaseUrl + encodeURIComponent(item.name);
+
+      var fixedUrl = forceHttpsNasUrl(rawUrl);
+      if (!fixedUrl) return null;
 
       return {
-        title: item.title || item.name || decodeURIComponent(item.url.split("/").pop().replace(/\.[^/.]+$/, "")),
-        url: item.url
+        title: item.title || item.name || titleFromUrl(fixedUrl),
+        url: fixedUrl
       };
     }
 
     function loadMusicPlaylist(onReady) {
-      if (musicPlaylist.length) {
-        onReady();
+      if (musicPlaylistLoaded && musicPlaylist.length) {
+        if (onReady) onReady();
         return;
       }
+
+      if (musicPlaylistLoading) return;
+
+      musicPlaylistLoading = true;
 
       fetch(MUSIC_CONFIG.playlistUrl, { cache: "no-store" })
         .then(function(response) {
@@ -1391,28 +1437,59 @@
         })
         .then(function(items) {
           musicPlaylist = (items || []).map(normalizePlaylistItem).filter(Boolean);
+          musicPlaylistLoaded = true;
+          musicPlaylistLoading = false;
 
           if (!musicPlaylist.length) {
-            throw new Error("La playlist está vacía");
+            musicPlaylist = [{
+              title: MUSIC_CONFIG.fallbackTitle,
+              url: MUSIC_CONFIG.fallbackUrl
+            }];
           }
 
-          onReady();
+          if (onReady) onReady();
         })
         .catch(function(error) {
-          showMusicToast("No puedo leer la música. Revisa red local o bloqueo HTTPS/HTTP.");
-          console.log("Music playlist error", error);
+          musicPlaylist = [{
+            title: MUSIC_CONFIG.fallbackTitle,
+            url: MUSIC_CONFIG.fallbackUrl
+          }];
+          musicPlaylistLoaded = true;
+          musicPlaylistLoading = false;
+          console.log("Playlist error; usando canción directa de prueba", error);
+          if (onReady) onReady();
         });
     }
 
-    function pickRandomSongIndex() {
-      if (!musicPlaylist.length) return -1;
-      if (musicPlaylist.length === 1) return 0;
+    function preloadMusicPlaylist() {
+      loadMusicPlaylist(function() {
+        console.log("Playlist cargada", musicPlaylist);
+      });
+    }
 
-      var index = Math.floor(Math.random() * musicPlaylist.length);
-      while (index === lastSongIndex) {
-        index = Math.floor(Math.random() * musicPlaylist.length);
+    function pickRandomSong() {
+      if (!musicPlaylist.length) {
+        return {
+          title: MUSIC_CONFIG.fallbackTitle,
+          url: MUSIC_CONFIG.fallbackUrl
+        };
       }
-      return index;
+
+      if (musicPlaylist.length === 1) return musicPlaylist[0];
+
+      var song = musicPlaylist[Math.floor(Math.random() * musicPlaylist.length)];
+      var tries = 0;
+
+      while (song.url === lastSongUrl && tries < 12) {
+        song = musicPlaylist[Math.floor(Math.random() * musicPlaylist.length)];
+        tries++;
+      }
+
+      return song;
+    }
+
+    function getMusicPlayer() {
+      return document.getElementById("musicPlayer");
     }
 
     function setMusicButtonsPlaying(isPlaying) {
@@ -1428,35 +1505,47 @@
       }
 
       if (next) {
-        next.classList.toggle("hidden", !isPlaying && !currentAudio);
+        next.classList.toggle("hidden", !isPlaying && !getMusicPlayer().src);
       }
     }
 
-    function playSongAt(index) {
-      if (index < 0 || index >= musicPlaylist.length) return;
+    function explainPlayError(error) {
+      var name = error && error.name ? error.name : "";
 
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio = null;
+      if (name === "NotAllowedError") {
+        return "Audio bloqueado. Toca la pantalla y pulsa ▶️ otra vez.";
       }
 
-      currentSongIndex = index;
-      lastSongIndex = index;
+      if (name === "NotSupportedError") {
+        return "El iPad no puede reproducir este formato.";
+      }
 
-      var song = musicPlaylist[index];
-      currentAudio = new Audio(song.url);
-      currentAudio.preload = "auto";
+      return "No puedo reproducir. Abre antes una canción HTTPS del NAS y vuelve a probar.";
+    }
 
-      currentAudio.addEventListener("ended", function() {
+    function playSong(song) {
+      var player = getMusicPlayer();
+      if (!player || !song || !song.url) {
+        showMusicToast("No encuentro la canción.");
+        return;
+      }
+
+      lastSongUrl = song.url;
+
+      player.pause();
+      player.removeAttribute("src");
+      player.src = song.url;
+
+      player.onended = function() {
         playRandomSong();
-      });
+      };
 
-      currentAudio.addEventListener("error", function() {
-        showMusicToast("No puedo reproducir: " + song.title);
+      player.onerror = function() {
+        showMusicToast("No puedo abrir: " + song.title);
         setMusicButtonsPlaying(false);
-      });
+      };
 
-      var playPromise = currentAudio.play();
+      var playPromise = player.play();
 
       if (playPromise && playPromise.then) {
         playPromise
@@ -1465,9 +1554,9 @@
             showMusicToast("Sonando: " + song.title);
           })
           .catch(function(error) {
-            showMusicToast("El iPad ha bloqueado la reproducción. Pulsa ▶️ otra vez.");
+            showMusicToast(explainPlayError(error));
             setMusicButtonsPlaying(false);
-            console.log("Audio play error", error);
+            console.log("Audio play error", error, song.url);
           });
       } else {
         setMusicButtonsPlaying(true);
@@ -1476,32 +1565,43 @@
     }
 
     function playRandomSong() {
-      loadMusicPlaylist(function() {
-        var index = pickRandomSongIndex();
-        playSongAt(index);
-      });
+      if (!musicPlaylistLoaded) {
+        // Primer toque: reproduce inmediatamente una URL directa para no perder el gesto del usuario.
+        playSong({
+          title: MUSIC_CONFIG.fallbackTitle,
+          url: MUSIC_CONFIG.fallbackUrl
+        });
+
+        loadMusicPlaylist(function() {
+          console.log("Playlist preparada para siguiente canción", musicPlaylist);
+        });
+        return;
+      }
+
+      playSong(pickRandomSong());
     }
 
     function toggleMusic() {
-      if (currentAudio && musicIsPlaying) {
-        currentAudio.pause();
+      var player = getMusicPlayer();
+
+      if (player && musicIsPlaying) {
+        player.pause();
         setMusicButtonsPlaying(false);
         showMusicToast("Música en pausa");
         return;
       }
 
-      if (currentAudio && !musicIsPlaying) {
-        var playPromise = currentAudio.play();
+      if (player && player.src && !musicIsPlaying) {
+        var resumePromise = player.play();
 
-        if (playPromise && playPromise.then) {
-          playPromise
+        if (resumePromise && resumePromise.then) {
+          resumePromise
             .then(function() {
               setMusicButtonsPlaying(true);
-              var song = musicPlaylist[currentSongIndex];
-              showMusicToast("Sonando: " + (song ? song.title : "música"));
+              showMusicToast("Sonando");
             })
             .catch(function(error) {
-              showMusicToast("El iPad ha bloqueado la reproducción. Pulsa ▶️ otra vez.");
+              showMusicToast(explainPlayError(error));
               console.log("Audio resume error", error);
             });
         } else {
@@ -1766,6 +1866,7 @@
     setSavedSheetId(getSavedSheetId() || FIXED_CONFIG.menuSheetUrl);
     setSavedSheetName(getSavedSheetName() || FIXED_CONFIG.menuSheetName);
     setupFullscreenMode();
+    preloadMusicPlaylist();
     updateClock();
     loadWeather();
     loadCalendarList();

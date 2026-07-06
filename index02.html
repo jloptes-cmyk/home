@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#05070D">
   <meta name="application-name" content="Casa Clock">
-  <title>Casa Clock V7.2 · rutina ajustada</title>
+  <title>Casa Clock · música Safari fix</title>
 
   <style>
 
@@ -157,9 +157,65 @@
     }
 
     .quick-btn {
-      width: 54px; height: 54px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.20);
-      background: rgba(255,255,255,0.09); color: white; font-size: 27px;
-      display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+      appearance: none;
+      -webkit-appearance: none;
+      width: 50px;
+      height: 50px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: white;
+      font-size: 31px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      box-shadow: none;
+      opacity: 0.94;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.36));
+      transition: transform 140ms ease, opacity 140ms ease, filter 140ms ease;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.88);
+      opacity: 1;
+    }
+
+    .quick-btn.music-active {
+      opacity: 1;
+      filter: drop-shadow(0 0 16px rgba(255, 220, 95, 0.48));
+    }
+
+    .quick-btn.hidden {
+      display: none;
+    }
+
+    .music-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(104px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 90;
+      max-width: min(760px, 84vw);
+      padding: 12px 18px;
+      border-radius: 20px;
+      background: rgba(5, 7, 12, 0.82);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.92);
+      font-size: 17px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .music-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
     }
 
     .flip-clock {
@@ -558,7 +614,7 @@
       }
       .colon { font-size: clamp(104px, 10vw, 142px); }
       .date-line { font-size: 24px; }
-      .quick-btn { width: 46px; height: 46px; font-size: 22px; }
+      .quick-btn { width: 44px; height: 44px; font-size: 29px; }
       .weather-icon { font-size: 58px; }
       .weather-temp { font-size: 68px; }
       .weather-meta { font-size: 15px; }
@@ -592,6 +648,8 @@
           <div class="quick-icons">
             <button class="quick-btn" id="openCalendar" type="button" aria-label="Abrir calendario">📅</button>
             <button class="quick-btn" id="openMenu" type="button" aria-label="Abrir menú">🍽️</button>
+            <button class="quick-btn" id="musicToggle" type="button" aria-label="Reproducir música">▶️</button>
+            <button class="quick-btn hidden" id="musicNext" type="button" aria-label="Siguiente canción">⏭️</button>
           </div>
         </div>
       </section>
@@ -714,6 +772,10 @@
     </div>
   </div>
 
+  <audio id="musicPlayer" preload="auto" playsinline></audio>
+
+  <div class="music-toast" id="musicToast"></div>
+
   <div class="fullscreen-hint" id="fullscreenHint">Para pantalla completa: abre esta URL en Safari, toca Compartir y elige “Añadir a pantalla de inicio”. Después ábrela desde el icono.</div>
 
   <div class="portrait-warning">
@@ -762,6 +824,10 @@
       menuSheetUrl: "https://docs.google.com/spreadsheets/d/1KX4C7UoiZ4E0tmWZs0EFdPdbxZoexBBc82EUcWg3qPE/edit?gid=1696023675#gid=1696023675",
       menuSheetName: "Datos",
       calendarName: "PETRUSHKA & CHESNOK"
+    };
+
+    var MUSIC_CONFIG = {
+      playlistUrl: "https://192.168.1.50:477/kids-music/audio/playlist.php"
     };
 
     var digitIds = ["h1", "h2", "m1", "m2"];
@@ -1275,6 +1341,238 @@
       }
     }
 
+
+
+    var musicPlaylist = [];
+    var musicPlaylistLoaded = false;
+    var musicPlaylistLoading = false;
+    var currentAudio = null;
+    var currentSongIndex = -1;
+    var lastSongIndex = -1;
+    var musicIsPlaying = false;
+    var musicToastTimer = null;
+
+    function showMusicToast(message) {
+      var toast = document.getElementById("musicToast");
+      if (!toast) return;
+
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      clearTimeout(musicToastTimer);
+      musicToastTimer = setTimeout(function() {
+        toast.classList.remove("show");
+      }, 3200);
+    }
+
+    function normalizePlaylistItem(item) {
+      if (!item) return null;
+
+      if (typeof item === "string") {
+        return {
+          title: decodeURIComponent(item.split("/").pop().replace(/\.[^/.]+$/, "")),
+          url: item
+        };
+      }
+
+      if (!item.url) return null;
+
+      return {
+        title: item.title || item.name || decodeURIComponent(item.url.split("/").pop().replace(/\.[^/.]+$/, "")),
+        url: item.url
+      };
+    }
+
+    function loadMusicPlaylist(onReady, onFail) {
+      if (musicPlaylistLoaded && musicPlaylist.length) {
+        if (onReady) onReady();
+        return;
+      }
+
+      if (musicPlaylistLoading) {
+        if (onFail) onFail("La lista de música todavía se está cargando. Pulsa ▶️ otra vez.");
+        return;
+      }
+
+      musicPlaylistLoading = true;
+
+      fetch(MUSIC_CONFIG.playlistUrl, { cache: "no-store" })
+        .then(function(response) {
+          if (!response.ok) throw new Error("No se pudo cargar playlist.php");
+          return response.json();
+        })
+        .then(function(items) {
+          musicPlaylist = (items || []).map(normalizePlaylistItem).filter(Boolean);
+          musicPlaylistLoaded = true;
+          musicPlaylistLoading = false;
+
+          if (!musicPlaylist.length) {
+            throw new Error("La playlist está vacía");
+          }
+
+          if (onReady) onReady();
+        })
+        .catch(function(error) {
+          musicPlaylistLoaded = false;
+          musicPlaylistLoading = false;
+          showMusicToast("No puedo leer la música. Revisa red local o permiso HTTPS.");
+          console.log("Music playlist error", error);
+          if (onFail) onFail(error.message || "No puedo leer la música");
+        });
+    }
+
+    function preloadMusicPlaylist() {
+      loadMusicPlaylist(function() {
+        console.log("Playlist de música cargada", musicPlaylist.length);
+      }, function() {});
+    }
+
+    function pickRandomSongIndex() {
+      if (!musicPlaylist.length) return -1;
+      if (musicPlaylist.length === 1) return 0;
+
+      var index = Math.floor(Math.random() * musicPlaylist.length);
+      while (index === lastSongIndex) {
+        index = Math.floor(Math.random() * musicPlaylist.length);
+      }
+      return index;
+    }
+
+    function getMusicPlayer() {
+      if (!currentAudio) {
+        currentAudio = document.getElementById("musicPlayer");
+      }
+      return currentAudio;
+    }
+
+    function setMusicButtonsPlaying(isPlaying) {
+      var toggle = document.getElementById("musicToggle");
+      var next = document.getElementById("musicNext");
+
+      musicIsPlaying = isPlaying;
+
+      if (toggle) {
+        toggle.textContent = isPlaying ? "⏸️" : "▶️";
+        toggle.classList.toggle("music-active", isPlaying);
+        toggle.setAttribute("aria-label", isPlaying ? "Pausar música" : "Reproducir música");
+      }
+
+      if (next) {
+        next.classList.toggle("hidden", !isPlaying && currentSongIndex < 0);
+      }
+    }
+
+    function explainPlayError(error) {
+      var name = error && error.name ? error.name : "";
+
+      if (name === "NotAllowedError") {
+        return "El iPad ha bloqueado el audio. Pulsa ▶️ otra vez.";
+      }
+
+      if (name === "NotSupportedError") {
+        return "El iPad no puede reproducir este formato de audio.";
+      }
+
+      return "No he podido iniciar la música. Pulsa ▶️ otra vez.";
+    }
+
+    function playSongAt(index) {
+      if (index < 0 || index >= musicPlaylist.length) return;
+
+      var player = getMusicPlayer();
+      if (!player) {
+        showMusicToast("No encuentro el reproductor de audio.");
+        return;
+      }
+
+      currentSongIndex = index;
+      lastSongIndex = index;
+
+      var song = musicPlaylist[index];
+
+      player.pause();
+      player.src = song.url;
+      player.load();
+
+      player.onended = function() {
+        playRandomSong();
+      };
+
+      player.onerror = function() {
+        showMusicToast("No puedo reproducir: " + song.title);
+        setMusicButtonsPlaying(false);
+      };
+
+      var playPromise = player.play();
+
+      if (playPromise && playPromise.then) {
+        playPromise
+          .then(function() {
+            setMusicButtonsPlaying(true);
+            showMusicToast("Sonando: " + song.title);
+          })
+          .catch(function(error) {
+            showMusicToast(explainPlayError(error));
+            setMusicButtonsPlaying(false);
+            console.log("Audio play error", error);
+          });
+      } else {
+        setMusicButtonsPlaying(true);
+        showMusicToast("Sonando: " + song.title);
+      }
+    }
+
+    function playRandomSong() {
+      if (!musicPlaylistLoaded || !musicPlaylist.length) {
+        showMusicToast("Cargando música... pulsa ▶️ otra vez en un segundo.");
+        loadMusicPlaylist(function() {
+          showMusicToast("Música lista. Pulsa ▶️ otra vez.");
+        });
+        return;
+      }
+
+      var index = pickRandomSongIndex();
+      playSongAt(index);
+    }
+
+    function toggleMusic() {
+      var player = getMusicPlayer();
+
+      if (player && musicIsPlaying) {
+        player.pause();
+        setMusicButtonsPlaying(false);
+        showMusicToast("Música en pausa");
+        return;
+      }
+
+      if (player && currentSongIndex >= 0 && !musicIsPlaying && player.src) {
+        var resumePromise = player.play();
+
+        if (resumePromise && resumePromise.then) {
+          resumePromise
+            .then(function() {
+              setMusicButtonsPlaying(true);
+              var song = musicPlaylist[currentSongIndex];
+              showMusicToast("Sonando: " + (song ? song.title : "música"));
+            })
+            .catch(function(error) {
+              showMusicToast(explainPlayError(error));
+              console.log("Audio resume error", error);
+            });
+        } else {
+          setMusicButtonsPlaying(true);
+        }
+        return;
+      }
+
+      playRandomSong();
+    }
+
+    function nextMusic() {
+      playRandomSong();
+    }
+
+
     var rewardStar = document.getElementById("rewardStar");
     var celebration = document.getElementById("celebration");
     var routineActions = document.getElementById("routineActions");
@@ -1480,6 +1778,8 @@
 
     document.getElementById("openCalendar").addEventListener("click", function() { openModal("calendarModal", "calendar"); });
     document.getElementById("openMenu").addEventListener("click", function() { openModal("menuModal", "menu"); });
+    document.getElementById("musicToggle").addEventListener("click", toggleMusic);
+    document.getElementById("musicNext").addEventListener("click", nextMusic);
 
     document.getElementById("calendarSelect").addEventListener("change", function() {
       setSavedCalendarId(this.value);
@@ -1521,6 +1821,7 @@
     setSavedSheetId(getSavedSheetId() || FIXED_CONFIG.menuSheetUrl);
     setSavedSheetName(getSavedSheetName() || FIXED_CONFIG.menuSheetName);
     setupFullscreenMode();
+      preloadMusicPlaylist();
     updateClock();
     loadWeather();
     loadCalendarList();

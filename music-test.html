@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#07101f">
+  <title>Prueba música NAS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #07101f;
+      color: white;
+    }
+    .card {
+      width: min(680px, 100%);
+      padding: 28px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      text-align: center;
+    }
+    h1 { margin-top: 0; }
+    #status {
+      min-height: 72px;
+      margin: 22px 0;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.22);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    button, a {
+      appearance: none;
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 20px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font: inherit;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button.primary { background: #2677ff; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Prueba de música del NAS</h1>
+    <p>Esta página no modifica Casa Clock. Solo comprueba la conexión con el NAS.</p>
+
+    <div id="status">Cargando playlist…</div>
+
+    <div class="buttons">
+      <button class="primary" id="playButton" type="button" disabled>▶ Reproducir canción</button>
+      <button id="nextButton" type="button" disabled>⏭ Otra canción</button>
+      <a href="https://192.168.1.50:477/kids-music/audio/playlist.php" target="_blank" rel="noopener">Abrir playlist</a>
+    </div>
+
+    <audio id="player" preload="none" playsinline></audio>
+  </main>
+
+  <script>
+    const PLAYLIST_URL = "https://192.168.1.50:477/kids-music/audio/playlist.php";
+    const AUDIO_BASE_URL = "https://192.168.1.50:477/kids-music/audio/";
+
+    const statusEl = document.getElementById("status");
+    const playButton = document.getElementById("playButton");
+    const nextButton = document.getElementById("nextButton");
+    const player = document.getElementById("player");
+
+    let playlist = [];
+    let lastIndex = -1;
+
+    function forceHttpsNasUrl(url) {
+      url = String(url || "").trim();
+      const marker = "/kids-music/audio/";
+      const markerIndex = url.indexOf(marker);
+
+      if (markerIndex !== -1) {
+        return AUDIO_BASE_URL + url.substring(markerIndex + marker.length);
+      }
+
+      return url
+        .replace("http://192.168.1.50:8808/", "https://192.168.1.50:477/")
+        .replace("http://192.168.1.50/", "https://192.168.1.50:477/");
+    }
+
+    function normalise(item) {
+      if (typeof item === "string") {
+        return { title: decodeURIComponent(item.split("/").pop()), url: forceHttpsNasUrl(item) };
+      }
+
+      if (!item || !item.url) return null;
+
+      return {
+        title: item.title || item.name || decodeURIComponent(item.url.split("/").pop()),
+        url: forceHttpsNasUrl(item.url)
+      };
+    }
+
+    function chooseRandomIndex() {
+      if (playlist.length <= 1) return 0;
+      let index;
+      do {
+        index = Math.floor(Math.random() * playlist.length);
+      } while (index === lastIndex);
+      return index;
+    }
+
+    async function loadPlaylist() {
+      statusEl.textContent = "Intentando leer playlist.php…";
+
+      try {
+        const response = await fetch(PLAYLIST_URL, {
+          cache: "no-store",
+          targetAddressSpace: "local"
+        });
+
+        if (!response.ok) {
+          throw new Error("Respuesta HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        playlist = (Array.isArray(data) ? data : []).map(normalise).filter(Boolean);
+
+        if (!playlist.length) {
+          throw new Error("La playlist no contiene canciones");
+        }
+
+        statusEl.textContent = "✅ Playlist cargada: " + playlist.length + " canción(es). Ya puedes pulsar reproducir.";
+        playButton.disabled = false;
+        nextButton.disabled = false;
+      } catch (error) {
+        statusEl.textContent =
+          "❌ No se puede leer la playlist desde GitHub.\n" +
+          (error && error.message ? error.message : String(error));
+        console.error(error);
+      }
+    }
+
+    function playRandom() {
+      if (!playlist.length) return;
+
+      const index = chooseRandomIndex();
+      lastIndex = index;
+      const song = playlist[index];
+
+      player.pause();
+      player.src = song.url;
+
+      const promise = player.play();
+
+      if (promise && promise.then) {
+        promise.then(function () {
+          statusEl.textContent = "▶ Sonando: " + song.title;
+        }).catch(function (error) {
+          statusEl.textContent =
+            "❌ La playlist carga, pero el navegador bloquea el audio.\n" +
+            (error && error.name ? error.name + ": " : "") +
+            (error && error.message ? error.message : String(error));
+          console.error(error);
+        });
+      }
+    }
+
+    playButton.addEventListener("click", function () {
+      if (!player.paused) {
+        player.pause();
+        statusEl.textContent = "⏸ Música en pausa";
+        playButton.textContent = "▶ Continuar";
+        return;
+      }
+
+      if (player.src) {
+        player.play().then(function () {
+          statusEl.textContent = "▶ Reproducción reanudada";
+          playButton.textContent = "⏸ Pausar";
+        }).catch(function () {
+          playRandom();
+        });
+      } else {
+        playRandom();
+      }
+
+      playButton.textContent = "⏸ Pausar";
+    });
+
+    nextButton.addEventListener("click", playRandom);
+    player.addEventListener("ended", playRandom);
+
+    loadPlaylist();
+  </script>
+</body>
+</html>

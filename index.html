@@ -157,9 +157,28 @@
     }
 
     .quick-btn {
-      width: 54px; height: 54px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.20);
-      background: rgba(255,255,255,0.09); color: white; font-size: 27px;
-      display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+      appearance: none;
+      -webkit-appearance: none;
+      width: 50px;
+      height: 50px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: white;
+      font-size: 31px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      box-shadow: none;
+      opacity: 0.94;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.34));
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.88);
+      opacity: 1;
     }
 
     .flip-clock {
@@ -558,7 +577,7 @@
       }
       .colon { font-size: clamp(104px, 10vw, 142px); }
       .date-line { font-size: 24px; }
-      .quick-btn { width: 46px; height: 46px; font-size: 22px; }
+      .quick-btn { width: 44px; height: 44px; font-size: 29px; }
       .weather-icon { font-size: 58px; }
       .weather-temp { font-size: 68px; }
       .weather-meta { font-size: 15px; }
@@ -592,6 +611,7 @@
           <div class="quick-icons">
             <button class="quick-btn" id="openCalendar" type="button" aria-label="Abrir calendario">📅</button>
             <button class="quick-btn" id="openMenu" type="button" aria-label="Abrir menú">🍽️</button>
+            <button class="quick-btn" id="openMusic" type="button" aria-label="Abrir música">▶️</button>
           </div>
         </div>
       </section>
@@ -1480,6 +1500,9 @@
 
     document.getElementById("openCalendar").addEventListener("click", function() { openModal("calendarModal", "calendar"); });
     document.getElementById("openMenu").addEventListener("click", function() { openModal("menuModal", "menu"); });
+    document.getElementById("openMusic").addEventListener("click", function() {
+      window.location.href = "http://192.168.1.50:8808/kids-music/";
+    });
 
     document.getElementById("calendarSelect").addEventListener("change", function() {
       setSavedCalendarId(this.value);

@@ -47,8 +47,8 @@ h1,h2,h3,p { margin: 0; }
 .track.dragging { transition: none; }
 .page { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; position: relative; }
 .page-inner { max-width: 1440px; width: 100%; min-height: 100%; margin: 0 auto; padding: 32px 5% 18px; display: flex; flex-direction: column; }
-.hero-inner { height: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 64px; padding-bottom: 32px; }
-.hero-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-right: 28px; }
+.hero-inner { height: 100%; flex-direction: column; align-items: center; justify-content: center; padding-top: 25px; padding-bottom: 24px; }
+.hero-main { flex: 1 0 auto; width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 0 24px; }
 .hero-weather { display: flex; align-items: center; justify-content: center; margin-top: 38px; }
 .weather-icon { font-size: 41px; line-height: 1.15; margin-right: 14px; }
 .weather-temp { font-size: 54px; letter-spacing: -.055em; font-weight: 400; line-height: 1.05; }
@@ -56,7 +56,7 @@ h1,h2,h3,p { margin: 0; }
 .weather-city { font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
 .weather-desc { font-size: 15px; color: #bdc9ca; margin-top: 4px; max-width: 240px; }
 #weatherMeta, #weatherUpdated { display: none; }
-.flip-clock { display: flex; align-items: baseline; justify-content: center; font-variant-numeric: tabular-nums; letter-spacing: -.075em; font-weight: 200; font-size: 18vw; line-height: .96; color: #f5f7f6; cursor: pointer; }
+.flip-clock { display: flex; align-items: baseline; justify-content: center; font-variant-numeric: tabular-nums; letter-spacing: -.075em; font-weight: 200; font-size: 23vw; line-height: .96; color: #f5f7f6; cursor: pointer; }
 .digit { display: block; min-width: .54em; text-align: center; }
 .colon { display: block; padding: 0 .025em; font-weight: 200; position: relative; top: -.035em; color: #bccdca; }
 .date-line { font-size: 29px; font-weight: 400; margin-top: 20px; color: #cbd6d6; letter-spacing: -.02em; }
@@ -118,20 +118,17 @@ h1,h2,h3,p { margin: 0; }
 .preview-line:first-child { border-top: 0; padding-top: 0; }
 .preview-time { flex: 0 0 72px; font-weight: 600; color: #a6c8b7; font-size: 14px; }
 .preview-value { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
-.forecast-sidebar { width: 31%; max-width: 340px; min-width: 224px; flex: 0 0 31%; border-left: 1px solid rgba(255,255,255,.14); padding-left: 26px; }
-.forecast-heading { font-size: 20px; font-weight: 600; letter-spacing: -.025em; margin-bottom: 18px; }
-.forecast-columns, .day-card { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
-.forecast-columns { font-size: 11px; color: #a7b9ba; margin: 0 0 4px; }
-.forecast-columns .day-name { font-size: 11px; font-weight: 400; }
-.day-card { min-height: 53px; border-bottom: 1px solid rgba(255,255,255,.09); }
-.day-card:last-child { border-bottom: 0; }
-.day-name { flex: 1 1 0; min-width: 0; font-size: 16px; font-weight: 400; white-space: nowrap; }
+.forecast-strip { flex: 0 0 auto; width: 100%; max-width: 1000px; border-top: 1px solid rgba(255,255,255,.14); padding-top: 19px; text-align: center; }
+.week-grid { display: flex; justify-content: center; }
+.day-card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 2px 6px; border-right: 1px solid rgba(255,255,255,.09); font-variant-numeric: tabular-nums; }
+.day-card:last-child { border-right: 0; }
+.day-name { font-size: 16px; font-weight: 400; white-space: nowrap; text-transform: capitalize; }
 .day-card.today .day-name { font-weight: 650; color: #b6d7c6; }
-.day-icon { flex: 0 0 38px; text-align: center; font-size: 24px; line-height: 1.25; }
-.day-min, .day-max { flex: 0 0 43px; text-align: right; white-space: nowrap; }
-.day-card .day-min { font-size: 17px; color: #b2c4c8; }
-.day-card .day-max { font-size: 17px; font-weight: 600; color: #f1f3f5; }
-.week-subtitle { font-size: 12px; color: #bdc9ca; margin-top: 12px; line-height: 1.35; }
+.day-icon { text-align: center; font-size: 29px; line-height: 1.25; margin: 6px 0; }
+.day-temps { display: flex; justify-content: center; align-items: baseline; white-space: nowrap; }
+.day-min { font-size: 16px; color: #b2c4c8; }
+.day-max { margin-left: 9px; font-size: 16px; font-weight: 600; color: #f1f3f5; }
+.week-subtitle { font-size: 12px; color: #bdc9ca; margin-top: 9px; line-height: 1.35; }
 .week-subtitle:empty { display: none; }
 .forecast-empty { color: #bdc9ca; font-size: 14px; padding: 18px 0; }
 .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(2,7,12,.76); padding: 20px; }
@@ -164,12 +161,13 @@ h1,h2,h3,p { margin: 0; }
 .fullscreen-hint { display: none; position: fixed; left: 50%; bottom: 75px; transform: translateX(-50%); background: #23373d; color: #e1e9e8; border: 1px solid #52666a; border-radius: 12px; padding: 11px 16px; font-size: 13px; max-width: 88%; z-index: 50; text-align: center; }
 .fullscreen-hint.show { display: block; }
 body.standalone .fullscreen-hint { display: none; }
-@media (min-width: 1450px) { .flip-clock { font-size: 260px; } }
+@media (min-width: 1450px) { .flip-clock { font-size: 334px; } }
 @media (max-height: 700px) {
   .page-inner { padding-top: 22px; padding-bottom: 14px; }
-  .hero-inner { padding: 58px 5% 22px; }
-  .day-card { min-height: 46px; }
-  .forecast-heading { margin-bottom: 12px; }
+  .hero-inner { padding: 20px 5% 16px; }
+  .hero-main { padding: 10px 0 18px; }
+  .forecast-strip { padding-top: 13px; }
+  .day-icon { font-size: 26px; margin: 5px 0; }
   .page-header { margin-bottom: 16px; }
   .page-title { font-size: 39px; }
   .section-box { padding: 13px 15px; }
@@ -183,15 +181,19 @@ body.standalone .fullscreen-hint { display: none; }
   .activity-card .activity-icon { width: 40px; height: 40px; line-height: 40px; flex-basis: 40px; font-size: 24px; }
   .hero-weather { margin-top: 25px; }
   .date-line { margin-top: 14px; font-size: 25px; }
-  .flip-clock { font-size: 18vw; }
+  .flip-clock { font-size: 20vw; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .flip-clock { font-size: 16vw; }
-  .hero-inner { padding-top: 52px; padding-bottom: 14px; }
-  .day-card { min-height: 35px; }
-  .day-icon { font-size: 21px; }
-  .forecast-heading { font-size: 17px; margin-bottom: 8px; }
-  .hero-weather { margin-top: 20px; }
+  .flip-clock { font-size: 17vw; }
+  .hero-inner { padding-top: 15px; padding-bottom: 10px; }
+  .hero-main { padding: 5px 0 12px; }
+  .forecast-strip { padding-top: 10px; }
+  .day-icon { font-size: 22px; margin: 3px 0; }
+  .day-name, .day-min, .day-max { font-size: 14px; }
+  .hero-weather { margin-top: 15px; }
+  .date-line { margin-top: 8px; font-size: 22px; }
+  .weather-temp { font-size: 42px; }
+  .weather-icon { font-size: 32px; }
   .dock { flex-basis: 54px; padding-top: 3px; padding-bottom: 4px; }
   .arrow { width: 36px; height: 36px; }
   .page-inner { padding-top: 15px; }
@@ -221,9 +223,8 @@ body.standalone .fullscreen-hint { display: none; }
 
 }
 @media (orientation: portrait) {
-  .flip-clock { font-size: 17vw; }
-  .hero-main { padding-right: 18px; }
-  .forecast-sidebar { padding-left: 18px; }
+  .flip-clock { font-size: 28vw; }
+  .hero-main { padding: 18px 0 30px; }
   .hero-weather { margin-top: 26px; }
   .weather-icon { font-size: 32px; margin-right: 9px; }
   .weather-place { margin-left: 12px; padding-left: 12px; }
@@ -240,11 +241,31 @@ body.standalone .fullscreen-hint { display: none; }
 
 }
 @media (max-width: 640px) {
-  .hero-inner { height: auto; min-height: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; padding-top: 65px; padding-bottom: 22px; }
-  .hero-main { flex: 0 0 auto; padding: 0; }
-  .flip-clock { font-size: 23vw; }
-  .forecast-sidebar { width: 100%; max-width: none; min-width: 0; flex: 0 0 auto; border-left: 0; border-top: 1px solid rgba(255,255,255,.14); padding: 22px 0 0; margin-top: 26px; }
-  .day-card { min-height: 43px; }
+  .hero-inner { padding-top: 48px; padding-bottom: 20px; }
+  .hero-main { padding: 12px 0 24px; }
+  .flip-clock { font-size: 28vw; }
+  .forecast-strip { padding-top: 14px; }
+  .day-name, .day-min, .day-max { font-size: 13px; }
+  .day-card { padding-left: 2px; padding-right: 2px; }
+  .day-icon { font-size: 22px; }
+  .day-max { margin-left: 4px; }
+}
+@media (max-width: 390px) {
+  .day-temps { flex-direction: column-reverse; align-items: center; }
+  .day-max { margin-left: 0; margin-bottom: 3px; }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .flip-clock { font-size: 29vh; }
+  .date-line { font-size: 17px; }
+  .hero-weather { margin-top: 8px; }
+  .weather-temp { font-size: 32px; }
+  .weather-icon { font-size: 25px; }
+  .weather-city { font-size: 16px; }
+  .weather-desc { font-size: 12px; }
+  .forecast-strip { padding-top: 8px; }
+}
+@media (min-aspect-ratio: 16/10) and (min-height: 561px) {
+  .flip-clock { font-size: 33vh; }
 }
 @media (prefers-reduced-motion: reduce) { .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
 @media (min-width: 701px) { .home-card + .home-card { margin-top: 0; } }
@@ -259,28 +280,24 @@ body.standalone .fullscreen-hint { display: none; }
         <section class="page" id="pageHome" aria-label="Inicio">
           <div class="page-inner hero-inner">
             <div class="hero-main">
-            <div class="flip-clock" id="clockTapArea" aria-label="Hora actual">
-              <span class="digit" id="h1">–</span><span class="digit" id="h2">–</span><span class="colon">:</span><span class="digit" id="m1">–</span><span class="digit" id="m2">–</span>
-            </div>
-            <div class="date-line" id="dateLine">Cargando fecha…</div>
-            <div class="hero-weather" aria-label="El tiempo en Viladecans">
-              <span class="weather-icon" id="weatherIcon">☀</span>
-              <span class="weather-temp" id="weatherTemp">–°</span>
-              <div class="weather-place">
-                <div class="weather-city" id="weatherCity">Viladecans</div>
-                <div class="weather-desc" id="weatherDesc">Consultando el tiempo…</div>
+              <div class="flip-clock" id="clockTapArea" aria-label="Hora actual">
+                <span class="digit" id="h1">–</span><span class="digit" id="h2">–</span><span class="colon">:</span><span class="digit" id="m1">–</span><span class="digit" id="m2">–</span>
               </div>
-              <span id="weatherUpdated"></span><span id="weatherMeta"></span>
-            </div>
-            </div>
-            <aside class="forecast-sidebar" aria-labelledby="forecastTitle">
-              <h2 class="forecast-heading" id="forecastTitle">Previsión · 7 días</h2>
-              <div class="forecast-columns" aria-hidden="true">
-                <span class="day-name"></span><span class="day-icon"></span><span class="day-min">Mín.</span><span class="day-max">Máx.</span>
+              <div class="date-line" id="dateLine">Cargando fecha…</div>
+              <div class="hero-weather" aria-label="El tiempo en Viladecans">
+                <span class="weather-icon" id="weatherIcon">☀</span>
+                <span class="weather-temp" id="weatherTemp">–°</span>
+                <div class="weather-place">
+                  <div class="weather-city" id="weatherCity">Viladecans</div>
+                  <div class="weather-desc" id="weatherDesc">Consultando el tiempo…</div>
+                </div>
+                <span id="weatherUpdated"></span><span id="weatherMeta"></span>
               </div>
+            </div>
+            <section class="forecast-strip" aria-label="Previsión de los próximos siete días">
               <div class="week-grid" id="weekGrid"><p class="forecast-empty">Consultando la previsión…</p></div>
               <p class="week-subtitle" id="weekSubtitle" role="status"></p>
-            </aside>
+            </section>
           </div>
         </section>
         <section class="page" id="pageIris" aria-label="Iris" aria-hidden="true">
@@ -746,8 +763,8 @@ body.standalone .fullscreen-hint { display: none; }
         html += '<div class="day-card' + (i === 0 ? " today" : "") + '">';
         html += '<div class="day-name">' + name + '</div>';
         html += '<div class="day-icon" role="img" aria-label="' + (typeof code === "number" ? weatherCodeToText(code) : "Sin datos") + '">' + icon + '</div>';
-        html += '<div class="day-min" aria-label="Mínima ' + min + '">' + min + '</div>';
-        html += '<div class="day-max" aria-label="Máxima ' + max + '">' + max + '</div>';
+        html += '<div class="day-temps"><span class="day-min" aria-label="Mínima ' + min + '">' + min + '</span>';
+        html += '<span class="day-max" aria-label="Máxima ' + max + '">' + max + '</span></div>';
         html += '</div>';
       }
 

@@ -17,24 +17,9 @@
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  color: #f1f3f5; background: #10191e;
+  color: #f1f3f5; background-color: #050912;
+  background-image: linear-gradient(155deg, #081225 0%, #040812 52%, #010207 100%);
   -webkit-user-select: none; user-select: none;
-  transition: background-color .7s ease;
-}
-body.theme-day { background: #142a33; }
-body.theme-sunrise { background: #30292d; }
-body.theme-sunset { background: #38292c; }
-body.theme-night { background: #0c141d; }
-body.theme-cloudy { background: #202c33; }
-body.theme-rain { background: #172b31; }
-body.theme-rain-night { background: #0e1c24; }
-body::before {
-  content: ""; position: fixed; top: 0; bottom: 0; left: 0; right: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 82% 0%, rgba(178,209,196,.14), transparent 58%),
-              radial-gradient(ellipse at 4% 100%, rgba(6,12,22,.58), transparent 66%);
-}
-body.theme-night::before, body.theme-rain-night::before {
-  background: radial-gradient(ellipse at 82% 0%, rgba(82,121,161,.12), transparent 58%);
 }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
 button:focus { outline: 2px solid #b5d8c6; outline-offset: 3px; }
@@ -272,7 +257,7 @@ body.standalone .fullscreen-hint { display: none; }
 
 </style>
 </head>
-<body class="theme-day">
+<body>
   <div class="app">
     <button class="settings-trigger" id="openSettingsButton" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
     <main class="viewport" id="viewport" aria-label="Pantallas de Home">
@@ -473,6 +458,15 @@ body.standalone .fullscreen-hint { display: none; }
     var digitIds = ["h1", "h2", "m1", "m2"];
     var lastClockValue = "";
     var lastWeather = null;
+    var solarTimes = readSolarTimes();
+    var lastSolarMinute = null;
+    var madridClockFormatter = null;
+    try {
+      madridClockFormatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: APP_CONFIG.timezone, year: "numeric", month: "2-digit",
+        day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+      });
+    } catch (e) {}
     var calendarEventsCache = [];
     var calendarNameCache = "";
     var menuCache = { configured: false, days: [] };
@@ -647,38 +641,142 @@ body.standalone .fullscreen-hint { display: none; }
       return isDay ? "🌤️" : "☁️";
     }
 
-    function clearThemes() {
-      document.body.classList.remove("theme-day", "theme-sunrise", "theme-sunset", "theme-night", "theme-cloudy", "theme-rain", "theme-rain-night");
+    // Background colours are interpolated in RGB, not switched by weather or fixed clock hours.
+    var SOLAR_PALETTES = {
+      night:     [[8,18,37], [4,8,18], [1,2,7]],
+      predawn:   [[21,31,61], [36,36,68], [59,38,61]],
+      sunrise:   [[36,49,84], [76,50,78], [110,61,45]],
+      morning:   [[25,61,92], [35,74,95], [40,62,78]],
+      noon:      [[17,58,98], [25,75,103], [20,55,78]],
+      afternoon: [[29,59,93], [46,65,84], [68,57,65]],
+      sunset:    [[44,39,80], [87,46,74], [115,58,39]],
+      twilight:  [[24,27,57], [41,29,53], [44,26,43]]
+    };
+
+    function readSolarTimes() {
+      try { return JSON.parse(localStorage.getItem("home-solar-times-v1") || "{}") || {}; }
+      catch (e) { return {}; }
+    }
+
+    function solarMinuteFromApi(value) {
+      // Open-Meteo returns local ISO strings. Parse explicitly for older Safari.
+      var match = typeof value === "string" && value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+      if (!match || Number(match[2]) > 23 || Number(match[3]) > 59) return null;
+      return { date: match[1], minute: Number(match[2]) * 60 + Number(match[3]) };
+    }
+
+    function validSolarTimes(times) {
+      return times && typeof times.rise === "number" && typeof times.set === "number" &&
+        isFinite(times.rise) && isFinite(times.set) && times.rise >= 0 &&
+        times.set < 1440 && times.set - times.rise > 240;
+    }
+
+    function rememberSolarTimes(daily) {
+      if (!daily || !daily.sunrise || !daily.sunset) return;
+      var next = {};
+      for (var i = 0; i < Math.min(daily.sunrise.length, daily.sunset.length, 7); i++) {
+        var rise = solarMinuteFromApi(daily.sunrise[i]);
+        var set = solarMinuteFromApi(daily.sunset[i]);
+        if (rise && set && rise.date === set.date) {
+          var times = { rise: rise.minute, set: set.minute };
+          if (validSolarTimes(times)) next[rise.date] = times;
+        }
+      }
+      if (!Object.keys(next).length) return;
+      solarTimes = next;
+      try { localStorage.setItem("home-solar-times-v1", JSON.stringify(solarTimes)); } catch (e) {}
+      lastSolarMinute = null;
+    }
+
+    function madridTime(now) {
+      // Use Viladecans' time zone even if the tablet's time zone changes.
+      if (madridClockFormatter && typeof madridClockFormatter.formatToParts === "function") {
+        try {
+          var fields = {};
+          var parts = madridClockFormatter.formatToParts(now);
+          for (var i = 0; i < parts.length; i++) fields[parts[i].type] = parts[i].value;
+          if (fields.year && fields.month && fields.day && fields.hour && fields.minute) {
+            return { date: fields.year + "-" + fields.month + "-" + fields.day,
+              minute: (Number(fields.hour) % 24) * 60 + Number(fields.minute) };
+          }
+        } catch (e) {}
+      }
+      return { date: now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate()),
+        minute: now.getHours() * 60 + now.getMinutes() };
+    }
+
+    function estimatedSolarTimes(date) {
+      // Offline fallback: approximate the local solar day using the latitude,
+      // longitude, day of year, equation of time and Spanish summer time.
+      var parts = date.split("-");
+      var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+      var day = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000 + 1;
+      var gamma = 2 * Math.PI / 365 * (day - 1);
+      var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) -
+        0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      var dec = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) -
+        0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) -
+        0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+      var lat = APP_CONFIG.latitude * Math.PI / 180;
+      var cosH = (Math.cos(90.833 * Math.PI / 180) / (Math.cos(lat) * Math.cos(dec))) -
+        Math.tan(lat) * Math.tan(dec);
+      var halfDay = Math.acos(Math.max(-1, Math.min(1, cosH))) * 180 / Math.PI * 4;
+      var marchLastSunday = 31 - new Date(Date.UTC(y, 2, 31)).getUTCDay();
+      var octLastSunday = 31 - new Date(Date.UTC(y, 9, 31)).getUTCDay();
+      var summer = (m > 3 && m < 10) || (m === 3 && d >= marchLastSunday) || (m === 10 && d < octLastSunday);
+      var noon = 720 - 4 * APP_CONFIG.longitude - eq + (summer ? 120 : 60);
+      return { rise: noon - halfDay, set: noon + halfDay };
+    }
+
+    function solarPaletteAt(minute, times) {
+      var rise = times.rise, set = times.set, daylight = set - rise;
+      var points = [
+        [0, SOLAR_PALETTES.night],
+        [rise - 60, SOLAR_PALETTES.night],
+        [rise - 25, SOLAR_PALETTES.predawn],
+        [rise, SOLAR_PALETTES.sunrise],
+        [rise + daylight * 0.18, SOLAR_PALETTES.morning],
+        [rise + daylight * 0.5, SOLAR_PALETTES.noon],
+        [set - daylight * 0.18, SOLAR_PALETTES.afternoon],
+        [set, SOLAR_PALETTES.sunset],
+        [set + 30, SOLAR_PALETTES.twilight],
+        [set + 65, SOLAR_PALETTES.night],
+        [1440, SOLAR_PALETTES.night]
+      ];
+      for (var i = 1; i < points.length; i++) {
+        if (minute <= points[i][0]) {
+          var before = points[i - 1], after = points[i];
+          var amount = Math.max(0, Math.min(1, (minute - before[0]) / (after[0] - before[0])));
+          // Smooth each blend at both ends, with no abrupt switches.
+          amount = amount * amount * (3 - 2 * amount);
+          var colors = [];
+          for (var color = 0; color < 3; color++) {
+            var rgb = [];
+            for (var channel = 0; channel < 3; channel++) {
+              rgb.push(Math.round(before[1][color][channel] +
+                (after[1][color][channel] - before[1][color][channel]) * amount));
+            }
+            colors.push(rgb);
+          }
+          return colors;
+        }
+      }
+      return SOLAR_PALETTES.night;
     }
 
     function applyAutomaticTheme() {
       var now = new Date();
-      var hour = now.getHours();
-      var theme = "theme-day";
-
-      if (lastWeather) {
-        var code = lastWeather.weatherCode;
-        var isDay = lastWeather.isDay;
-        var sunrise = lastWeather.sunrise ? new Date(lastWeather.sunrise) : null;
-        var sunset = lastWeather.sunset ? new Date(lastWeather.sunset) : null;
-
-        if (isRainyWeather(code)) theme = isDay ? "theme-rain" : "theme-rain-night";
-        else if (!isDay) theme = "theme-night";
-        else if (sunrise && (now - sunrise) / 60000 >= 0 && (now - sunrise) / 60000 <= 90) theme = "theme-sunrise";
-        else if (sunset && (sunset - now) / 60000 <= 100 && (sunset - now) / 60000 >= -45) theme = "theme-sunset";
-        else if (isCloudyWeather(code)) theme = "theme-cloudy";
-        else theme = "theme-day";
-      } else {
-        if (hour >= 6 && hour < 8) theme = "theme-sunrise";
-        else if (hour >= 8 && hour < 18) theme = "theme-day";
-        else if (hour >= 18 && hour < 21) theme = "theme-sunset";
-        else theme = "theme-night";
-      }
-
-      if (!document.body.classList.contains(theme)) {
-        clearThemes();
-        document.body.classList.add(theme);
-      }
+      var tick = Math.floor(now.getTime() / 60000);
+      if (tick === lastSolarMinute) return;
+      var local = madridTime(now);
+      var times = solarTimes[local.date];
+      if (!validSolarTimes(times)) times = estimatedSolarTimes(local.date);
+      var colors = solarPaletteAt(local.minute, times);
+      var rgb = function(color) { return "rgb(" + color.join(",") + ")"; };
+      document.body.style.backgroundColor = rgb(colors[2]);
+      document.body.style.backgroundImage = "linear-gradient(155deg, " +
+        rgb(colors[0]) + " 0%, " + rgb(colors[1]) + " 52%, " + rgb(colors[2]) + " 100%)";
+      lastSolarMinute = tick;
     }
 
     function applyWeatherData(data) {
@@ -690,12 +788,8 @@ body.standalone .fullscreen-hint { display: none; }
       var code = current.weather_code;
       var isDay = current.is_day === 1;
 
-      lastWeather = {
-        weatherCode: code,
-        isDay: isDay,
-        sunrise: data.daily.sunrise && data.daily.sunrise[0],
-        sunset: data.daily.sunset && data.daily.sunset[0]
-      };
+      lastWeather = { weatherCode: code, isDay: isDay };
+      rememberSolarTimes(data.daily);
 
       document.getElementById("weatherCity").textContent = data.cityName || APP_CONFIG.cityName;
       document.getElementById("weatherIcon").textContent = weatherCodeToIcon(code, isDay);

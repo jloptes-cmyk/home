@@ -9,661 +9,303 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#05070D">
   <meta name="application-name" content="Casa Clock">
-  <title>Casa Clock V7.2 · rutina ajustada</title>
+  <title>Home · Casa Clock</title>
 
   <style>
-
-    /* Optimización iPad pantalla completa / web app desde pantalla de inicio */
-    html {
-      height: 100%;
-      height: -webkit-fill-available;
-      overscroll-behavior: none;
-    }
-
-    body {
-      min-height: 100%;
-      min-height: -webkit-fill-available;
-      padding-top: env(safe-area-inset-top);
-      padding-right: env(safe-area-inset-right);
-      padding-bottom: env(safe-area-inset-bottom);
-      padding-left: env(safe-area-inset-left);
-      touch-action: manipulation;
-    }
-
-    body.standalone .fullscreen-hint {
-      display: none;
-    }
-
-    .fullscreen-hint {
-      position: fixed;
-      left: 50%;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 60;
-      max-width: min(720px, 86vw);
-      padding: 12px 18px;
-      border-radius: 20px;
-      background: rgba(5, 7, 12, 0.78);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: rgba(255,255,255,0.86);
-      font-size: 15px;
-      font-weight: 800;
-      text-align: center;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.38);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: none;
-    }
-
-    .fullscreen-hint.show {
-      display: block;
-    }
-
-    :root {
-      --gap: 18px;
-      --radius-xl: 34px;
-      --panel-bg: rgba(12, 16, 22, 0.52);
-      --panel-border: rgba(255,255,255,0.12);
-      --text: rgba(255,255,255,0.96);
-      --soft: rgba(255,255,255,0.72);
-      --muted: rgba(255,255,255,0.48);
-      --shadow: 0 20px 70px rgba(0,0,0,0.34);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0; width: 100%; height: 100%; overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-      color: var(--text); background: #07101f; user-select: none; -webkit-user-select: none;
-    }
-
-    body.theme-day {
-      background:
-        radial-gradient(circle at 14% 16%, rgba(226, 190, 102, 0.18), transparent 18%),
-        radial-gradient(circle at 82% 82%, rgba(255,255,255,0.035), transparent 24%),
-        linear-gradient(145deg, #0b0d12 0%, #161a22 48%, #232833 100%);
-    }
-
-    body.theme-sunrise {
-      background:
-        radial-gradient(circle at 16% 18%, rgba(214, 148, 89, 0.22), transparent 20%),
-        radial-gradient(circle at 74% 76%, rgba(255,255,255,0.03), transparent 22%),
-        linear-gradient(145deg, #0c0d11 0%, #1a1719 38%, #2d2930 100%);
-    }
-
-    body.theme-sunset {
-      background:
-        radial-gradient(circle at 18% 20%, rgba(180, 110, 73, 0.22), transparent 22%),
-        radial-gradient(circle at 84% 80%, rgba(255,255,255,0.03), transparent 24%),
-        linear-gradient(145deg, #090a0d 0%, #171316 38%, #2a2325 100%);
-    }
-
-    body.theme-night {
-      background:
-        radial-gradient(circle at 84% 14%, rgba(255,255,255,0.045), transparent 8%),
-        linear-gradient(145deg, #030406 0%, #0a0d12 44%, #151a22 100%);
-    }
-
-    body.theme-cloudy {
-      background:
-        radial-gradient(circle at 24% 12%, rgba(255,255,255,0.05), transparent 18%),
-        linear-gradient(145deg, #0a0c10 0%, #171c23 45%, #262d37 100%);
-    }
-
-    body.theme-rain {
-      background:
-        radial-gradient(circle at 76% 14%, rgba(108, 137, 140, 0.12), transparent 18%),
-        linear-gradient(145deg, #090c10 0%, #12181d 42%, #222a30 100%);
-    }
-
-    body.theme-rain-night {
-      background:
-        radial-gradient(circle at 78% 14%, rgba(78, 105, 110, 0.11), transparent 18%),
-        linear-gradient(145deg, #020406 0%, #081015 42%, #151d23 100%);
-    }
-
-    body::after {
-      content: ""; position: fixed; inset: -80px; opacity: 0; pointer-events: none;
-      background-image: repeating-linear-gradient(112deg, rgba(255,255,255,0.25) 0px, rgba(255,255,255,0.25) 1px, transparent 1px, transparent 20px);
-      background-size: 105px 105px; animation: rainMove 1.2s linear infinite;
-      transition: opacity 1.4s ease; z-index: 0;
-    }
-
-    body.theme-rain::after, body.theme-rain-night::after { opacity: 0.08; }
-
-    @keyframes rainMove { from { transform: translate3d(0,0,0); } to { transform: translate3d(-42px, 88px, 0); } }
-
-    .app {
-      position: relative; z-index: 1; width: 100vw; height: 100vh; padding: 20px;
-      display: grid; grid-template-rows: 1fr 1fr; gap: var(--gap);
-    }
-
-    .top { min-height: 0; display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); }
-    .bottom { min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: var(--gap); }
-
-    .panel {
-      min-height: 0; border-radius: var(--radius-xl); border: 1px solid var(--panel-border);
-      background: var(--panel-bg); box-shadow: var(--shadow);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); overflow: hidden;
-    }
-
-    .clock-panel {
-      position: relative; padding: 14px 18px 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;
-    }
-
-    .quick-icons {
-      position: static; display: flex; gap: 12px; z-index: 4; align-items: center;
-    }
-
-    .quick-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 50px;
-      height: 50px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: white;
-      font-size: 31px;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      padding: 0;
-      box-shadow: none;
-      opacity: 0.94;
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.34));
-      transition: transform 140ms ease, opacity 140ms ease;
-      text-decoration: none;
-    }
-
-    .quick-btn:active {
-      transform: scale(0.88);
-      opacity: 1;
-    }
-
-    .flip-clock {
-      display: flex; align-items: center; justify-content: center; gap: 18px; cursor: pointer; padding-right: 0; width: 100%;
-    }
-
-    .digit {
-      position: relative; width: 124px; height: 168px; width: clamp(142px, 14.9vw, 214px); height: clamp(192px, 19.5vw, 290px);
-      border-radius: 24px;
-      background: linear-gradient(to bottom, rgba(255,255,255,0.17), rgba(255,255,255,0.04) 48%, rgba(0,0,0,0.18) 49%, rgba(0,0,0,0.34) 100%), #101827;
-      border: 1px solid rgba(255,255,255,0.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -18px 32px rgba(0,0,0,0.24), 0 16px 34px rgba(0,0,0,0.25);
-      display: grid; place-items: center; font-size: 128px; font-size: clamp(142px, 14.8vw, 206px);
-      font-weight: 900; letter-spacing: -0.09em; overflow: hidden;
-    }
-
-    .digit::before {
-      content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
-      background: rgba(0,0,0,0.52); box-shadow: 0 1px 0 rgba(255,255,255,0.10); z-index: 2;
-    }
-
-    .digit.changed { animation: flipPulse 380ms ease; }
-    @keyframes flipPulse {
-      0% { transform: rotateX(0deg) scale(1); filter: brightness(1); }
-      48% { transform: rotateX(-10deg) scale(0.985); filter: brightness(0.78); }
-      100% { transform: rotateX(0deg) scale(1); filter: brightness(1); }
-    }
-
-    .colon {
-      font-size: 120px; font-size: clamp(136px, 13.2vw, 192px); font-weight: 900; opacity: 0.92; transform: translateY(-4px);
-    }
-
-    .date-line {
-      text-align: center; margin-top: 0; font-size: 34px; font-size: clamp(26px, 2.45vw, 36px);
-      font-weight: 800; color: var(--soft); letter-spacing: -0.03em;
-    }
-
-    .weather-now { padding: 18px 18px 14px; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-
-    .weather-label {
-      display: flex; justify-content: center; align-items: center; color: var(--soft); font-size: 22px; font-weight: 900;
-      text-align: center;
-    }
-
-    .weather-big { display: grid; place-items: center; text-align: center; padding-top: 4px; }
-    .weather-icon { font-size: 86px; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.25)); }
-    .weather-temp { font-size: 92px; font-size: clamp(76px, 8.2vw, 116px); line-height: 0.88; font-weight: 950; letter-spacing: -0.08em; }
-    .weather-desc { display: none; }
-    .weather-meta { color: var(--soft); margin-top: 10px; font-size: clamp(18px, 1.65vw, 24px); line-height: 1.35; font-weight: 850; }
-
-    .weekly-panel { padding: 8px 10px 10px; display: grid; grid-template-rows: 1fr; gap: 0; }
-    .section-title { display: none; }
-    .section-title h2 { margin: 0; font-size: 30px; font-size: clamp(24px, 2.55vw, 34px); letter-spacing: -0.04em; }
-    .section-title span { color: var(--muted); font-weight: 800; font-size: 15px; }
-
-    .week-grid { min-height: 0; height: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
-
-    .day-card {
-      min-width: 0; border-radius: 24px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.14);
-      padding: 12px 8px 10px; display: grid; grid-template-rows: auto 1fr auto; align-items: center; text-align: center;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-    }
-
-    .day-card.today {
-      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.30), transparent 42%), rgba(255,255,255,0.17);
-      border-color: rgba(255,255,255,0.28);
-    }
-
-    .day-name { font-size: clamp(17px, 1.65vw, 23px); font-weight: 900; }
-    .day-icon { font-size: clamp(48px, 3.35vw, 62px); margin: 5px 0; line-height: 1; }
-    .day-temp { font-size: clamp(16px, 1.28vw, 19px); font-weight: 900; color: rgba(255,255,255,0.84); }
-    .day-rain { display: none; }
-
-    .routine-panel {
-      position: relative; padding: 10px 10px; display: grid; grid-template-columns: 136px 1fr 56px; gap: 6px; align-items: stretch;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(255,244,180,0.25), transparent 28%),
-        radial-gradient(circle at 82% 20%, rgba(255,132,210,0.20), transparent 30%),
-        linear-gradient(135deg, rgba(24,35,63,0.78), rgba(8,14,26,0.62));
-    }
-
-    .routine-title strong {
-      display: block; font-size: 31px; font-size: clamp(18px, 1.8vw, 26px);
-      font-weight: 950; letter-spacing: -0.05em; line-height: 1.03; text-shadow: 0 0 22px rgba(255,220,120,0.28);
-    }
-
-    .routine-title span { display: block; margin-top: 4px; color: rgba(255,244,190,0.85); font-size: 11px; line-height: 1.15; font-weight: 850; }
-    .routine-actions { height: 100%; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; align-items: stretch; }
-
-    .routine-btn {
-      appearance: none; border: 1px solid rgba(255,255,255,0.22); border-radius: 24px;
-      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.28), transparent 42%), rgba(255,255,255,0.13);
-      color: rgba(255,255,255,0.88); font: inherit; height: 100%; min-width: 0; padding: 6px 4px; display: grid; place-items: center; overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 24px rgba(0,0,0,0.12);
-      transition: transform 160ms ease, background 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-    }
-
-    .routine-btn:active { transform: scale(0.96); }
-
-    .routine-btn.done {
-      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.48), transparent 45%), linear-gradient(135deg, rgba(255,220,93,0.42), rgba(255,129,205,0.28));
-      color: white; border-color: rgba(255, 236, 142, 0.78);
-      box-shadow: 0 0 34px rgba(255, 220, 104, 0.30), 0 0 20px rgba(255, 126, 205, 0.16), inset 0 1px 0 rgba(255,255,255,0.32);
-      transform: translateY(-2px);
-    }
-
-    .routine-btn .inner { display: grid; place-items: center; gap: 4px; width: 100%; }
-    .routine-btn .icon { font-size: clamp(40px, 3.6vw, 56px); line-height: 1; }
-    .routine-btn .label { margin-top: 3px; font-size: clamp(16px, 1.45vw, 22px); line-height: 1.02; text-align: center; padding: 0 2px; font-weight: 950; text-transform: uppercase; letter-spacing: 0.02em; }
-
-    .reward-star {
-      width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 34px;
-      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.14); opacity: 0.42;
-      transition: opacity 250ms ease, transform 250ms ease, background 250ms ease, box-shadow 250ms ease;
-    }
-
-    .reward-star.active {
-      opacity: 1; transform: scale(1.08) rotate(6deg);
-      background: radial-gradient(circle, rgba(255,244,178,0.55), rgba(255,214,80,0.16) 62%, rgba(255,255,255,0.08));
-      box-shadow: 0 0 45px rgba(255,219,85,0.36);
-      animation: starShine 1.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes starShine { from { filter: brightness(1); } to { filter: brightness(1.28); } }
-
-    .celebration {
-      position: absolute; inset: 0; display: none; place-items: center; background: rgba(4, 8, 17, 0.38);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 4; pointer-events: none; text-align: center;
-    }
-
-    .celebration.show { display: grid; animation: fadeCelebration 3.2s ease forwards; }
-
-    .celebration-card {
-      padding: 22px 42px; border-radius: 34px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.26);
-      box-shadow: 0 18px 60px rgba(0,0,0,0.3); font-weight: 950; font-size: 54px; letter-spacing: -0.04em;
-    }
-
-    .celebration-card span { display: block; margin-top: 4px; font-size: 22px; color: rgba(255,255,255,0.84); letter-spacing: normal; }
-
-    @keyframes fadeCelebration {
-      0% { opacity: 0; transform: scale(0.98); }
-      12% { opacity: 1; transform: scale(1); }
-      78% { opacity: 1; }
-      100% { opacity: 0; transform: scale(1.03); }
-    }
-
-    .sparkle {
-      position: absolute; left: var(--x); top: var(--y); z-index: 6; pointer-events: none; font-size: var(--s);
-      transform: translate(-50%, -50%); animation: sparkleBurst 950ms ease-out forwards;
-      filter: drop-shadow(0 0 12px rgba(255,229,120,0.65));
-    }
-
-    @keyframes sparkleBurst {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(0deg); }
-      18% { opacity: 1; }
-      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.25) rotate(240deg); }
-    }
-
-    .modal {
-      position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 28px;
-      background: rgba(0,0,0,0.58); backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px); z-index: 30;
-    }
-
-    .modal.open { display: flex; }
-
-    .modal-card {
-      width: min(920px, 92vw); max-height: 86vh; overflow: hidden; border-radius: 34px; border: 1px solid rgba(255,255,255,0.19);
-      background: rgba(13, 22, 38, 0.96); box-shadow: 0 25px 90px rgba(0,0,0,0.56);
-      display: grid; grid-template-rows: auto 1fr auto;
-    }
-
-    .modal-header, .modal-footer { padding: 22px 26px; border-bottom: 1px solid rgba(255,255,255,0.10); }
-    .modal-footer { border-bottom: 0; border-top: 1px solid rgba(255,255,255,0.10); display: flex; justify-content: flex-end; gap: 12px; }
-
-    .modal-title { margin: 0; font-size: 36px; letter-spacing: -0.05em; }
-    .modal-content { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 26px; }
-
-    .modal button.close, .modal button.primary {
-      border: 0; border-radius: 18px; padding: 13px 20px; color: white;
-      background: rgba(255,255,255,0.14); font: inherit; font-weight: 900;
-    }
-
-    .modal button.primary { background: rgba(88,166,255,0.72); }
-
-    .daily-summary { display: grid; gap: 18px; }
-
-    .summary-block {
-      border-radius: 24px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.13); padding: 18px;
-    }
-
-    .summary-block h3 { margin: 0 0 12px; font-size: 25px; letter-spacing: -0.03em; }
-
-    .summary-row {
-      display: grid; grid-template-columns: 100px 1fr; gap: 14px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.08);
-      font-size: 20px; line-height: 1.25;
-    }
-
-    .summary-row:first-of-type { border-top: 0; }
-    .summary-time { color: var(--soft); font-weight: 900; }
-
-    .setting-row {
-      display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center; padding: 13px 0;
-      border-top: 1px solid rgba(255,255,255,0.10);
-    }
-
-    .setting-row:first-child { border-top: 0; }
-    .setting-row label { color: var(--soft); font-weight: 900; font-size: 18px; }
-
-    .setting-row input, .setting-row select {
-      width: 100%; border-radius: 16px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.10); color: white; font: inherit; font-size: 18px; padding: 12px 14px;
-    }
-
-    .hint { color: var(--muted); font-size: 15px; margin-top: 8px; line-height: 1.35; }
-
-
-    .clock-bottom-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-top: 0;
-    }
-
-    #weatherUpdated {
-      display: none;
-    }
-
-    .weather-now .weather-label span:first-child {
-      width: 100%;
-    }
-
-    .celebration {
-      position: fixed;
-      inset: 0;
-      display: none;
-      place-items: center;
-      background: rgba(4, 8, 17, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      z-index: 120;
-      pointer-events: none;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .celebration.show {
-      display: grid;
-      animation: celebrationFade 3.6s ease forwards;
-    }
-
-    .celebration-card {
-      min-width: min(920px, 84vw);
-      max-width: 86vw;
-      padding: 34px 46px;
-      border-radius: 40px;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.30);
-      box-shadow: 0 18px 60px rgba(0,0,0,0.34);
-      font-weight: 950;
-      font-size: clamp(46px, 4vw, 70px);
-      letter-spacing: -0.04em;
-    }
-
-    .celebration-card .big-emoji {
-      display: block;
-      font-size: clamp(78px, 9vw, 138px);
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .celebration-card .subtitle {
-      display: block;
-      margin-top: 10px;
-      font-size: clamp(20px, 2vw, 28px);
-      color: rgba(255,255,255,0.90);
-      letter-spacing: normal;
-      line-height: 1.15;
-    }
-
-    @keyframes celebrationFade {
-      0% { opacity: 0; }
-      10% { opacity: 1; }
-      84% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes cardPopA {
-      0% { transform: scale(0.65) rotate(-8deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-
-    @keyframes cardPopB {
-      0% { transform: translateY(90px) scale(0.88); }
-      60% { transform: translateY(-10px) scale(1.02); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    @keyframes cardPopC {
-      0% { transform: translateX(-90px) scale(0.88) rotate(-10deg); }
-      100% { transform: translateX(0) scale(1) rotate(0); }
-    }
-
-    @keyframes cardPopD {
-      0% { transform: translateX(90px) scale(0.88) rotate(10deg); }
-      100% { transform: translateX(0) scale(1) rotate(0); }
-    }
-
-    @keyframes cardPopE {
-      0% { transform: rotateY(90deg) scale(0.7); }
-      100% { transform: rotateY(0deg) scale(1); }
-    }
-
-    @keyframes cardPopF {
-      0% { transform: translateY(-90px) scale(0.82) rotate(8deg); }
-      100% { transform: translateY(0) scale(1) rotate(0); }
-    }
-
-    @keyframes cardPopG {
-      0% { transform: scale(0.4); filter: blur(6px); }
-      100% { transform: scale(1); filter: blur(0); }
-    }
-
-    @keyframes cardPopH {
-      0% { transform: skew(-12deg, -3deg) scale(0.82); }
-      100% { transform: skew(0,0) scale(1); }
-    }
-
-    @keyframes cardPopI {
-      0% { transform: rotate(-18deg) scale(0.72); }
-      100% { transform: rotate(0) scale(1); }
-    }
-
-    @keyframes cardPopJ {
-      0% { transform: translateY(30px) scale(0.72); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-
-    .celebration.theme-0 { background: linear-gradient(135deg, rgba(20,20,48,0.85), rgba(62,30,94,0.82)); }
-    .celebration.theme-1 { background: linear-gradient(135deg, rgba(18,34,72,0.84), rgba(12,87,126,0.76)); }
-    .celebration.theme-2 { background: linear-gradient(135deg, rgba(82,31,70,0.84), rgba(18,34,72,0.82)); }
-    .celebration.theme-3 { background: linear-gradient(135deg, rgba(22,54,38,0.84), rgba(35,93,76,0.82)); }
-    .celebration.theme-4 { background: linear-gradient(135deg, rgba(56,36,18,0.84), rgba(111,67,24,0.78)); }
-    .celebration.theme-5 { background: linear-gradient(135deg, rgba(59,24,24,0.84), rgba(124,46,79,0.82)); }
-    .celebration.theme-6 { background: linear-gradient(135deg, rgba(18,46,64,0.84), rgba(39,83,113,0.82)); }
-    .celebration.theme-7 { background: linear-gradient(135deg, rgba(40,22,78,0.84), rgba(85,53,146,0.82)); }
-    .celebration.theme-8 { background: linear-gradient(135deg, rgba(18,62,58,0.84), rgba(40,120,106,0.78)); }
-    .celebration.theme-9 { background: linear-gradient(135deg, rgba(67,39,17,0.84), rgba(154,106,35,0.78)); }
-
-    .celebration.theme-0 .celebration-card { animation: cardPopA 0.5s ease both; }
-    .celebration.theme-1 .celebration-card { animation: cardPopB 0.6s cubic-bezier(.18,.89,.32,1.28) both; }
-    .celebration.theme-2 .celebration-card { animation: cardPopC 0.52s ease both; }
-    .celebration.theme-3 .celebration-card { animation: cardPopD 0.52s ease both; }
-    .celebration.theme-4 .celebration-card { animation: cardPopE 0.7s ease both; }
-    .celebration.theme-5 .celebration-card { animation: cardPopF 0.56s ease both; }
-    .celebration.theme-6 .celebration-card { animation: cardPopG 0.52s ease both; }
-    .celebration.theme-7 .celebration-card { animation: cardPopH 0.56s ease both; }
-    .celebration.theme-8 .celebration-card { animation: cardPopI 0.52s ease both; }
-    .celebration.theme-9 .celebration-card { animation: cardPopJ 0.52s ease both; }
-
-
-    .portrait-warning {
-      display: none; position: fixed; inset: 0; z-index: 50; place-items: center; padding: 35px;
-      text-align: center; background: #07101f; color: white; font-size: 28px; font-weight: 850;
-    }
-
-    .portrait-warning small { display: block; margin-top: 14px; color: rgba(255,255,255,0.65); font-size: 18px; font-weight: 650; }
-
-    @media (orientation: portrait) { .portrait-warning { display: grid; } }
-
-    
-    @media (max-width: 1180px) {
-      .digit { width: clamp(126px, 12.8vw, 168px); height: clamp(168px, 16.6vw, 224px); font-size: clamp(122px, 12.2vw, 170px); }
-      .colon { font-size: clamp(114px, 11vw, 152px); }
-      .date-line { font-size: 26px; }
-      .weather-temp { font-size: 76px; }
-      .weather-meta { font-size: 17px; }
-      .day-icon { font-size: 44px; }
-      .day-temp { font-size: 14px; }
-      .routine-panel { grid-template-columns: 126px 1fr 50px; gap: 6px; padding: 10px; }
-      .routine-title strong { font-size: 21px; }
-      .routine-title span { font-size: 11px; }
-      .routine-actions { gap: 6px; }
-      .routine-btn .icon { font-size: 34px; }
-      .routine-btn .label { font-size: 14px; }
-      .reward-star { width: 50px; height: 50px; font-size: 30px; }
-    }
-
-    @media (max-height: 680px) {
-      :root { --gap: 12px; }
-      .app { padding: 14px; }
-      .digit {
-        width: clamp(112px, 11vw, 152px); height: clamp(150px, 14.2vw, 204px);
-        font-size: clamp(110px, 10.8vw, 152px);
-      }
-      .colon { font-size: clamp(104px, 10vw, 142px); }
-      .date-line { font-size: 24px; }
-      .quick-btn { width: 44px; height: 44px; font-size: 29px; }
-      .weather-icon { font-size: 58px; }
-      .weather-temp { font-size: 68px; }
-      .weather-meta { font-size: 15px; }
-      .day-name { font-size: 15px; }
-      .day-icon { font-size: 36px; }
-      .day-temp { font-size: 13px; }
-      .routine-panel { grid-template-columns: 142px 1fr 52px; gap: 6px; padding: 10px; }
-      .routine-title strong { font-size: 18px; }
-      .routine-title span { font-size: 10px; }
-      .routine-btn .icon { font-size: 30px; }
-      .routine-btn .label { font-size: 13px; }
-      .reward-star { width: 46px; height: 46px; font-size: 28px; }
-    }
-  </style>
+/* Home 8 · lightweight layout for iOS 12 and newer. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #f1f3f5; background: #10191e;
+  -webkit-user-select: none; user-select: none;
+  transition: background-color .7s ease;
+}
+body.theme-day { background: #142a33; }
+body.theme-sunrise { background: #30292d; }
+body.theme-sunset { background: #38292c; }
+body.theme-night { background: #0c141d; }
+body.theme-cloudy { background: #202c33; }
+body.theme-rain { background: #172b31; }
+body.theme-rain-night { background: #0e1c24; }
+body::before {
+  content: ""; position: fixed; top: 0; bottom: 0; left: 0; right: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 82% 0%, rgba(178,209,196,.14), transparent 58%),
+              radial-gradient(ellipse at 4% 100%, rgba(6,12,22,.58), transparent 66%);
+}
+body.theme-night::before, body.theme-rain-night::before {
+  background: radial-gradient(ellipse at 82% 0%, rgba(82,121,161,.12), transparent 58%);
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button:focus { outline: 2px solid #b5d8c6; outline-offset: 3px; }
+button:disabled { opacity: .28; cursor: default; }
+button:active:not(:disabled) { opacity: .78; }
+h1,h2,h3,p { margin: 0; }
+.app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+.viewport { position: relative; overflow: hidden; flex: 1 1 0; min-height: 0; }
+.track { width: 100%; height: 100%; display: flex; transition: -webkit-transform .34s cubic-bezier(.22,.75,.22,1); transition: transform .34s cubic-bezier(.22,.75,.22,1); -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); will-change: transform; }
+.track.dragging { transition: none; }
+.page { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; position: relative; }
+.page-inner { max-width: 1440px; width: 100%; min-height: 100%; margin: 0 auto; padding: 32px 5% 18px; display: flex; flex-direction: column; }
+.hero-inner { height: 100%; align-items: center; justify-content: center; text-align: center; padding-top: 20px; padding-bottom: 20px; }
+.hero-weather { display: flex; align-items: center; justify-content: center; margin-top: 38px; }
+.weather-icon { font-size: 41px; line-height: 1.15; margin-right: 14px; }
+.weather-temp { font-size: 54px; letter-spacing: -.055em; font-weight: 400; line-height: 1.05; }
+.weather-place { margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(255,255,255,.2); text-align: left; }
+.weather-city { font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+.weather-desc { font-size: 15px; color: #bdc9ca; margin-top: 4px; max-width: 240px; }
+#weatherMeta, #weatherUpdated { display: none; }
+.flip-clock { display: flex; align-items: baseline; justify-content: center; font-variant-numeric: tabular-nums; letter-spacing: -.075em; font-weight: 200; font-size: 23vw; line-height: .96; color: #f5f7f6; cursor: pointer; }
+.digit { display: block; min-width: .54em; text-align: center; }
+.colon { display: block; padding: 0 .025em; font-weight: 200; position: relative; top: -.035em; color: #bccdca; }
+.date-line { font-size: 29px; font-weight: 400; margin-top: 20px; color: #cbd6d6; letter-spacing: -.02em; }
+.settings-trigger { position: absolute; top: 22px; right: 26px; z-index: 4; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: #bdc9cb; font-size: 25px; line-height: 1; }
+.settings-trigger:hover { background: rgba(255,255,255,.07); }
+.dock { position: relative; z-index: 5; flex: 0 0 66px; padding: 8px 26px 13px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.09); background: rgba(9,16,24,.24); }
+.dock-arrows { width: 112px; display: flex; justify-content: space-between; }
+.arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: transparent; font-size: 28px; line-height: 1; color: #e3ebe9; }
+.pager { display: flex; align-items: center; justify-content: center; }
+.nav-tab { display: flex; align-items: center; flex-direction: column; justify-content: center; padding: 8px 17px; border: 0; border-radius: 10px; background: transparent; font-size: 13px; color: #a7b5b8; white-space: nowrap; min-width: 72px; }
+.nav-dot { display: block; width: 6px; height: 6px; border-radius: 4px; background: #72838a; margin-bottom: 5px; transition: width .2s ease; }
+.nav-tab.active { color: #f3f6f5; font-weight: 600; }
+.nav-tab.active .nav-dot { width: 22px; background: #b6d7c6; }
+.dock-time { font-variant-numeric: tabular-nums; width: 112px; text-align: right; color: #c8d3d4; font-size: 17px; }
+.dock-time.home { visibility: hidden; }
+
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 46px; font-weight: 650; letter-spacing: -.055em; line-height: 1.05; }
+.page-subtitle { margin-top: 7px; color: #bcc8c9; font-size: 17px; }
+.header-date { font-size: 14px; color: #aebfc2; margin-right: 58px; text-align: right; }
+.iris-inner { max-width: 1250px; }
+.iris-content { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.section-box { border: 1px solid rgba(255,255,255,.11); background: rgba(7,15,22,.26); border-radius: 20px; padding: 18px 20px; }
+.section-box + .section-box { margin-top: 15px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-heading { font-size: 22px; font-weight: 650; letter-spacing: -.025em; }
+.section-detail { font-size: 14px; color: #b6c4c6; margin-top: 4px; }
+.section-heading-line { display: flex; align-items: center; }
+.routine-progress { font-size: 14px; font-weight: 600; color: #bed6ca; white-space: nowrap; margin-left: 10px; }
+.reward-star { margin-left: 12px; font-size: 27px; opacity: .3; line-height: 1; }
+.reward-star.active { opacity: 1; }
+.routine-actions { display: flex; align-items: stretch; margin: 0 -5px; }
+.routine-btn { position: relative; flex: 1 1 0; min-width: 0; margin: 0 5px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: #27383f; padding: 12px 4px; min-height: 103px; text-align: center; }
+.routine-btn .inner { display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.routine-btn .icon { font-size: 34px; line-height: 1.18; }
+.routine-btn .label { font-size: 15px; font-weight: 600; margin-top: 7px; letter-spacing: -.02em; line-height: 1.12; }
+.routine-btn .check, .activity-card .check { position: absolute; top: 9px; right: 9px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); font-size: 12px; line-height: 18px; text-align: center; color: transparent; }
+.routine-btn.done { background: #284c43; border-color: #83b9a2; }
+.routine-btn.done .check, .activity-card.done .check { background: #b5ddc8; border-color: #b5ddc8; color: #163d30; }
+.activities-box { flex: 1 1 auto; }
+.activity-grid { display: flex; flex-wrap: wrap; margin: -5px; }
+.activity-card { position: relative; flex: 0 0 calc(33.333% - 10px); margin: 5px; min-height: 82px; display: flex; align-items: center; padding: 12px 30px 12px 12px; text-align: left; border: 1px solid rgba(255,255,255,.11); border-radius: 14px; background: rgba(255,255,255,.055); }
+.activity-card .activity-icon { flex: 0 0 48px; width: 48px; height: 48px; line-height: 48px; margin-right: 12px; border-radius: 12px; font-size: 27px; text-align: center; background: #354d50; }
+.activity-card:nth-child(2) .activity-icon { background: #574854; }
+.activity-card:nth-child(3) .activity-icon { background: #4c465e; }
+.activity-card:nth-child(4) .activity-icon { background: #55503a; }
+.activity-card:nth-child(5) .activity-icon { background: #34495c; }
+.activity-card:nth-child(6) .activity-icon { background: #544138; }
+.activity-card .activity-label { font-size: 16px; font-weight: 600; line-height: 1.16; }
+.activity-card.done { background: #284c43; border-color: #83b9a2; }
+.activity-count { font-size: 13px; color: #b6c4c6; }
+.home-inner { max-width: 1250px; }
+.home-cards { display: flex; margin: 0 -7px; }
+.home-card { flex: 1 1 0; min-width: 0; margin: 0 7px; display: flex; flex-direction: column; }
+.card-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.text-button { border: 0; background: transparent; color: #c4dfd1; font-weight: 600; font-size: 14px; padding: 6px 0 6px 8px; }
+.preview { color: #d3dddd; font-size: 17px; overflow: hidden; min-height: 68px; flex: 1; }
+.preview-line { display: flex; align-items: baseline; border-top: 1px solid rgba(255,255,255,.08); padding: 9px 0; }
+.preview-line:first-child { border-top: 0; padding-top: 0; }
+.preview-time { flex: 0 0 72px; font-weight: 600; color: #a6c8b7; font-size: 14px; }
+.preview-value { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+.forecast { margin-top: 15px; flex: 1 1 auto; }
+.week-grid { display: flex; margin: 0 -4px; }
+.day-card { flex: 1 1 0; min-width: 0; margin: 0 4px; border: 1px solid transparent; background: rgba(255,255,255,.045); border-radius: 12px; padding: 11px 2px; text-align: center; }
+.day-card.today { border-color: #80a99d; background: rgba(142,187,172,.11); }
+.day-name { font-size: 15px; font-weight: 600; }
+.day-icon { font-size: 30px; line-height: 1.3; margin: 6px 0; }
+.day-temp { font-size: 15px; color: #d3dddd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.day-rain { display: none; }
+.week-subtitle { font-size: 14px; color: #bcc8c9; }
+.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(2,7,12,.76); padding: 20px; }
+.modal.open { display: flex; }
+.modal-card { width: 820px; max-width: 100%; max-height: 88vh; display: flex; flex-direction: column; border-radius: 21px; background: #203138; border: 1px solid #4b6067; overflow: hidden; box-shadow: 0 18px 60px rgba(0,0,0,.4); }
+.modal-header, .modal-footer { padding: 18px 23px; flex-shrink: 0; }
+.modal-header { border-bottom: 1px solid rgba(255,255,255,.12); }
+.modal-title { font-size: 28px; font-weight: 650; letter-spacing: -.035em; }
+.modal-content { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 23px; color: #e2e8e8; }
+.modal-footer { display: flex; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,.12); }
+.modal button.close, .modal button.primary { padding: 12px 20px; margin-left: 10px; border: 0; border-radius: 10px; background: #364950; font-weight: 600; font-size: 16px; }
+.modal button.primary { background: #b5d7c6; color: #17362d; }
+.summary-block { padding: 16px; border-radius: 13px; border: 1px solid rgba(255,255,255,.12); background: rgba(5,14,21,.2); margin-bottom: 12px; }
+.summary-block h3 { font-size: 19px; margin-bottom: 12px; }
+.summary-row { display: flex; border-top: 1px solid rgba(255,255,255,.08); font-size: 17px; line-height: 1.4; padding: 9px 0; }
+.summary-time { flex: 0 0 100px; color: #b4c9c4; font-weight: 600; }
+.setting-row { display: flex; align-items: flex-start; margin-bottom: 16px; }
+.setting-row label { flex: 0 0 155px; color: #c2cece; font-weight: 600; padding: 10px 12px 0 0; }
+.setting-row > div, .setting-row > input { flex: 1 1 0; min-width: 0; }
+.setting-row input, .setting-row select { width: 100%; padding: 10px; font: inherit; color: #f1f5f5; background: #13262e; border: 1px solid #536a71; border-radius: 8px; -webkit-user-select: text; user-select: text; }
+.hint { color: #b8c5c6; margin-top: 6px; font-size: 12px; line-height: 1.35; }
+.celebration { display: none; position: fixed; z-index: 55; top: 0; left: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background: rgba(10,32,31,.94); text-align: center; pointer-events: none; }
+.celebration.show { display: flex; animation: rewardIn .4s ease both; }
+.celebration-card { color: white; font-size: 52px; font-weight: 650; letter-spacing: -.04em; }
+.celebration-card .big-emoji { font-size: 100px; display: block; margin-bottom: 15px; }
+.celebration-card .subtitle { display: block; margin-top: 8px; font-size: 24px; color: #c6dfd3; }
+@keyframes rewardIn { from { opacity: 0; } to { opacity: 1; } }
+.sparkle { position: absolute; left: var(--x); top: var(--y); font-size: var(--s); opacity: .85; animation: sparkleBurst 950ms ease-out forwards; }
+@keyframes sparkleBurst { from { transform: translate(-50%,-50%) scale(.6); opacity: .95; } to { transform: translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.3); opacity: 0; } }
+.fullscreen-hint { display: none; position: fixed; left: 50%; bottom: 75px; transform: translateX(-50%); background: #23373d; color: #e1e9e8; border: 1px solid #52666a; border-radius: 12px; padding: 11px 16px; font-size: 13px; max-width: 88%; z-index: 50; text-align: center; }
+.fullscreen-hint.show { display: block; }
+body.standalone .fullscreen-hint { display: none; }
+@media (min-width: 1450px) { .flip-clock { font-size: 334px; } }
+@media (max-height: 700px) {
+  .page-inner { padding-top: 22px; padding-bottom: 14px; }
+  .hero-inner { padding: 16px 5%; }
+  .page-header { margin-bottom: 16px; }
+  .page-title { font-size: 39px; }
+  .section-box { padding: 13px 15px; }
+  .section-box + .section-box { margin-top: 10px; }
+  .section-header { margin-bottom: 10px; }
+  .section-heading { font-size: 20px; }
+  .routine-btn { min-height: 84px; padding: 9px 3px; }
+  .routine-btn .icon { font-size: 28px; }
+  .routine-btn .label { margin-top: 5px; font-size: 14px; }
+  .activity-card { min-height: 68px; padding-top: 8px; padding-bottom: 8px; }
+  .activity-card .activity-icon { width: 40px; height: 40px; line-height: 40px; flex-basis: 40px; font-size: 24px; }
+  .hero-weather { margin-top: 25px; }
+  .date-line { margin-top: 14px; font-size: 25px; }
+  .flip-clock { font-size: 20vw; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .flip-clock { font-size: 17vw; }
+  .hero-weather { margin-top: 20px; }
+  .dock { flex-basis: 54px; padding-top: 3px; padding-bottom: 4px; }
+  .arrow { width: 36px; height: 36px; }
+  .page-inner { padding-top: 15px; }
+  .page-title { font-size: 34px; }
+  .page-subtitle { font-size: 14px; }
+  .section-box { padding: 10px 13px; }
+  .activity-card { min-height: 60px; }
+}
+@media (max-width: 700px) {
+  .page-inner { padding-left: 4%; padding-right: 4%; }
+  .page-title { font-size: 36px; }
+  .activity-card { flex-basis: calc(50% - 10px); }
+  .activity-card .activity-label { font-size: 14px; }
+  .routine-btn .label { font-size: 12px; }
+  .routine-btn .check, .activity-card .check { width: 17px; height: 17px; line-height: 15px; top: 6px; right: 6px; }
+  .dock { padding-left: 12px; padding-right: 12px; }
+  .dock-arrows { width: 76px; }
+  .arrow { width: 34px; height: 34px; font-size: 22px; }
+  .dock-time { width: 60px; font-size: 13px; }
+  .nav-tab { min-width: 55px; padding-left: 8px; padding-right: 8px; }
+  .home-cards { flex-direction: column; }
+  .home-card + .home-card { margin-top: 12px; }
+  .header-date { display: none; }
+  .setting-row { display: block; }
+  .setting-row label { display: block; padding: 0 0 6px; }
+  .summary-time { flex-basis: 64px; }
+  .day-temp { font-size: 12px; }
+  .day-icon { font-size: 24px; }
+}
+@media (orientation: portrait) {
+  .flip-clock { font-size: 23vw; }
+  .weather-temp { font-size: 46px; }
+  .date-line { font-size: 22px; }
+  .page-inner { padding-top: 32px; }
+  .page-header { margin-bottom: 20px; }
+  .routine-actions { flex-wrap: wrap; }
+  .routine-btn { flex-basis: calc(33.333% - 10px); margin-bottom: 7px; }
+  .activity-card { flex-basis: calc(50% - 10px); }
+  .activity-card .activity-label { font-size: 15px; }
+  .week-grid { flex-wrap: wrap; }
+  .day-card { flex-basis: calc(25% - 8px); margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
+@media (min-width: 701px) { .home-card + .home-card { margin-top: 0; } }
+
+</style>
 </head>
-
 <body class="theme-day">
   <div class="app">
-    <section class="top">
-      <section class="panel clock-panel">
-        <div class="flip-clock" id="clockTapArea">
-          <div class="digit" id="h1">-</div>
-          <div class="digit" id="h2">-</div>
-          <div class="colon">:</div>
-          <div class="digit" id="m1">-</div>
-          <div class="digit" id="m2">-</div>
-        </div>
-
-        <div class="clock-bottom-row">
-          <div class="date-line" id="dateLine">Cargando fecha...</div>
-          <div class="quick-icons">
-            <button class="quick-btn" id="openCalendar" type="button" aria-label="Abrir calendario">📅</button>
-            <button class="quick-btn" id="openMenu" type="button" aria-label="Abrir menú">🍽️</button>
+    <button class="settings-trigger" id="openSettingsButton" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
+    <main class="viewport" id="viewport" aria-label="Pantallas de Home">
+      <div class="track" id="track">
+        <section class="page" id="pageHome" aria-label="Inicio">
+          <div class="page-inner hero-inner">
+            <div class="flip-clock" id="clockTapArea" aria-label="Hora actual">
+              <span class="digit" id="h1">–</span><span class="digit" id="h2">–</span><span class="colon">:</span><span class="digit" id="m1">–</span><span class="digit" id="m2">–</span>
+            </div>
+            <div class="date-line" id="dateLine">Cargando fecha…</div>
+            <div class="hero-weather" aria-label="El tiempo en Viladecans">
+              <span class="weather-icon" id="weatherIcon">☀</span>
+              <span class="weather-temp" id="weatherTemp">–°</span>
+              <div class="weather-place">
+                <div class="weather-city" id="weatherCity">Viladecans</div>
+                <div class="weather-desc" id="weatherDesc">Consultando el tiempo…</div>
+              </div>
+              <span id="weatherUpdated"></span><span id="weatherMeta"></span>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section class="panel weather-now">
-        <div class="weather-label">
-          <span id="weatherCity">Viladecans</span>
-          <span id="weatherUpdated">Ahora</span>
-        </div>
-
-        <div class="weather-big">
-          <div>
-            <div class="weather-icon" id="weatherIcon">☀️</div>
-            <div class="weather-temp" id="weatherTemp">--º</div>
-            <div class="weather-desc" id="weatherDesc">Cargando...</div>
-            <div class="weather-meta" id="weatherMeta">Datos del tiempo</div>
+        </section>
+        <section class="page" id="pageIris" aria-label="Iris" aria-hidden="true">
+          <div class="page-inner iris-inner">
+            <header class="page-header">
+              <div><h1 class="page-title">Hola, Iris</h1><p class="page-subtitle">¿Qué hacemos hoy?</p></div>
+              <span class="header-date" id="irisDate"></span>
+            </header>
+            <div class="iris-content">
+              <section class="section-box">
+                <div class="section-header">
+                  <div><h2 class="section-heading">Mi rutina</h2><p class="section-detail" id="routineModeLabel">Rutina del día</p></div>
+                  <div class="section-heading-line"><span class="routine-progress" id="routineProgress">0 de 0</span><span class="reward-star" id="rewardStar" aria-label="Estrella de la rutina">★</span></div>
+                </div>
+                <div class="routine-actions" id="routineActions"></div>
+              </section>
+              <section class="section-box activities-box">
+                <div class="section-header">
+                  <div><h2 class="section-heading">Mis actividades</h2><p class="section-detail">Elige lo que te apetezca y márcalo cuando termines.</p></div>
+                  <span class="activity-count" id="activityCount">0 hechas</span>
+                </div>
+                <div class="activity-grid" id="activityGrid"></div>
+              </section>
+            </div>
           </div>
-        </div>
-      </section>
-    </section>
-
-    <section class="bottom">
-      <section class="panel weekly-panel">
-        <div class="section-title">
-          <h2>Previsión semanal</h2>
-          <span id="weekSubtitle">Cargando tiempo...</span>
-        </div>
-        <div class="week-grid" id="weekGrid">
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-          <div class="day-card"><div class="day-name">--</div><div class="day-icon">☀️</div><div class="day-temp">--º / --º</div><div class="day-rain">--</div></div>
-        </div>
-      </section>
-
-      <section class="panel routine-panel">
-        <div class="celebration" id="celebration"></div>
-
-        <div class="routine-title">
-          <strong>Rutina de Iris</strong>
-          <span id="routineModeLabel">My Daily Routine</span>
-        </div>
-
-        <div class="routine-actions" id="routineActions"></div>
-
-        <div class="reward-star" id="rewardStar">⭐</div>
-      </section>
-    </section>
+        </section>
+        <section class="page" id="pageFamily" aria-label="En casa" aria-hidden="true">
+          <div class="page-inner home-inner">
+            <header class="page-header">
+              <div><h1 class="page-title">En casa</h1><p class="page-subtitle">Lo que nos espera hoy</p></div>
+              <span class="header-date" id="familyDate"></span>
+            </header>
+            <div class="home-cards">
+              <section class="section-box home-card">
+                <div class="card-heading"><h2 class="section-heading">Agenda</h2><button class="text-button" id="openCalendar" type="button">Ver calendario ›</button></div>
+                <div class="preview" id="calendarPreview">Cargando calendario…</div>
+              </section>
+              <section class="section-box home-card">
+                <div class="card-heading"><h2 class="section-heading">Menú de hoy</h2><button class="text-button" id="openMenu" type="button">Ver semana ›</button></div>
+                <div class="preview" id="menuPreview">Cargando menú…</div>
+              </section>
+            </div>
+            <section class="section-box forecast">
+              <div class="card-heading"><h2 class="section-heading">Previsión semanal</h2><span class="week-subtitle" id="weekSubtitle">Viladecans</span></div>
+              <div class="week-grid" id="weekGrid"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+    <nav class="dock" aria-label="Navegación">
+      <div class="dock-arrows"><button type="button" class="arrow" id="prevPage" aria-label="Pantalla anterior">‹</button><button type="button" class="arrow" id="nextPage" aria-label="Pantalla siguiente">›</button></div>
+      <div class="pager" id="pager">
+        <button type="button" class="nav-tab active" data-page="0" aria-current="page"><span class="nav-dot"></span>Inicio</button>
+        <button type="button" class="nav-tab" data-page="1"><span class="nav-dot"></span>Iris</button>
+        <button type="button" class="nav-tab" data-page="2"><span class="nav-dot"></span>En casa</button>
+      </div>
+      <span class="dock-time home" id="dockTime" aria-hidden="true"></span>
+    </nav>
   </div>
+  <div class="celebration" id="celebration" aria-live="polite"></div>
 
   <div class="modal" id="dailyModal">
     <div class="modal-card">
@@ -704,7 +346,7 @@
         <div class="setting-row">
           <label for="apiTokenInput">Token privado</label>
           <div>
-            <input id="apiTokenInput" placeholder="Token de conexión" value="cc_EBJCfAVphdkeS846DE26nwY">
+            <input id="apiTokenInput" type="password" placeholder="Token de conexión" value="cc_EBJCfAVphdkeS846DE26nwY">
             <div class="hint">Debe coincidir con CASA_CLOCK_API_TOKEN en Code.gs.</div>
           </div>
         </div>
@@ -736,11 +378,6 @@
 
   <div class="fullscreen-hint" id="fullscreenHint">Para pantalla completa: abre esta URL en Safari, toca Compartir y elige “Añadir a pantalla de inicio”. Después ábrela desde el icono.</div>
 
-  <div class="portrait-warning">
-    Gira el iPad para usar la pantalla en horizontal
-    <small>Esta app está diseñada solo para modo apaisado.</small>
-  </div>
-
   <script>
 
     function setupFullscreenMode() {
@@ -756,9 +393,9 @@
       var hint = document.getElementById("fullscreenHint");
       if (!hint) return;
 
-      setTimeout(function() {
-        hint.classList.add("show");
-      }, 1200);
+      try { if (localStorage.getItem("home8-fullscreen-hint")) return; localStorage.setItem("home8-fullscreen-hint", "1"); } catch (e) {}
+      setTimeout(function() { hint.classList.add("show"); }, 1200);
+      setTimeout(function() { hint.classList.remove("show"); }, 6500);
 
       hint.addEventListener("click", function() {
         hint.classList.remove("show");
@@ -823,11 +460,19 @@
       }
 
       var dateText = now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-      document.getElementById("dateLine").textContent = capitalize(dateText);
+      var formattedDate = capitalize(dateText);
+      if (document.getElementById("dateLine").textContent !== formattedDate) {
+        document.getElementById("dateLine").textContent = formattedDate;
+        document.getElementById("irisDate").textContent = formattedDate;
+        document.getElementById("familyDate").textContent = formattedDate;
+        renderFamilyPreview();
+      }
+      document.getElementById("dockTime").textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+      document.getElementById("clockTapArea").setAttribute("aria-label", pad2(now.getHours()) + ":" + pad2(now.getMinutes()));
 
       applyAutomaticTheme();
       updateRoutineMode();
-      maybeShowDailyPopup();
+      syncActivities();
     }
 
 
@@ -981,8 +626,10 @@
         else theme = "theme-night";
       }
 
-      clearThemes();
-      document.body.classList.add(theme);
+      if (!document.body.classList.contains(theme)) {
+        clearThemes();
+        document.body.classList.add(theme);
+      }
     }
 
     function applyWeatherData(data) {
@@ -1009,17 +656,16 @@
         "Sensación " + apparent + "º<br>Humedad " + humidity + "% · viento " + wind + " km/h";
 
       var nowText = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-      document.getElementById("weatherUpdated").textContent = "";
-      document.getElementById("weatherDesc").textContent = "";
+      document.getElementById("weatherUpdated").textContent = nowText;
 
       renderWeek(data);
       applyAutomaticTheme();
     }
 
     function showWeatherError() {
-      document.getElementById("weatherDesc").textContent = "";
+      document.getElementById("weatherDesc").textContent = lastWeather ? "Sin actualización reciente" : "Tiempo no disponible";
       document.getElementById("weatherMeta").textContent = "Reintentando cada 5 minutos";
-      document.getElementById("weekSubtitle").textContent = "";
+      document.getElementById("weekSubtitle").textContent = "Sin actualización";
     }
 
     function loadWeather() {
@@ -1062,7 +708,7 @@
       }
 
       grid.innerHTML = html;
-      document.getElementById("weekSubtitle").textContent = "";
+      document.getElementById("weekSubtitle").textContent = APP_CONFIG.cityName;
     }
 
     function getSavedCalendarId() { try { return localStorage.getItem("selectedCalendarId") || ""; } catch (e) { return ""; } }
@@ -1114,6 +760,8 @@
       if (!getSavedBackendUrl() && !(window.google && google.script && google.script.run)) {
         if (select) select.innerHTML = '<option value="">Falta URL backend</option>';
         if (status) status.textContent = "La URL backend no está configurada.";
+        calendarStatusPreview = "error";
+        renderFamilyPreview();
         return;
       }
 
@@ -1167,6 +815,8 @@
           var msg = err && err.message ? err.message : "No se pudo conectar con Apps Script";
           if (select) select.innerHTML = '<option value="">' + msg + '</option>';
           if (status) status.textContent = "Error: " + msg;
+          calendarStatusPreview = "error";
+          renderFamilyPreview();
         }
       );
     }
@@ -1175,6 +825,11 @@
       runServer("getCalendarEvents", [getSavedCalendarId(), 8], function(payload) {
         calendarNameCache = payload.calendarName || "";
         calendarEventsCache = payload.events || [];
+        calendarStatusPreview = "ready";
+        renderFamilyPreview();
+      }, function() {
+        calendarStatusPreview = "error";
+        renderFamilyPreview();
       });
     }
 
@@ -1185,6 +840,8 @@
       if (!sheetId) {
         menuCache = { configured: false, message: "Falta configurar el Google Sheets de A la mesa.", days: [] };
         todayMenuCache = { configured: false, day: null };
+        menuStatusPreview = "error";
+        renderFamilyPreview();
         return;
       }
 
@@ -1200,12 +857,16 @@
 
       runServer("getTodayMenu", [sheetId, sheetName], function(payload) {
         todayMenuCache = payload || { configured: false, day: null };
+        menuStatusPreview = todayMenuCache.configured ? "ready" : "error";
+        renderFamilyPreview();
       }, function(err) {
         todayMenuCache = {
           configured: false,
           day: null,
           message: "Error cargando menú de hoy"
         };
+        menuStatusPreview = "error";
+        renderFamilyPreview();
       });
     }
 
@@ -1228,7 +889,7 @@
       var events = showAll ? calendarEventsCache : eventsForToday();
       var html = '<div class="summary-block"><h3>📅 ' + escapeHtml(calendarNameCache || "Calendario") + '</h3>';
 
-      if (!events.length) html += '<div class="summary-row"><div class="summary-time">Hoy</div><div>Día tranquilo</div></div>';
+      if (!events.length) html += '<div class="summary-row"><div class="summary-time">Hoy</div><div>' + (calendarStatusPreview === "ready" ? "Día tranquilo" : "Calendario no disponible en este momento") + '</div></div>';
 
       for (var i = 0; i < events.length; i++) {
         var day = new Date(events[i].start).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" });
@@ -1282,23 +943,11 @@
 
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    function maybeShowDailyPopup() {
-      var now = new Date();
-      var key = "daily-popup-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
-
-      if (now.getHours() === 8 && now.getMinutes() <= 9) {
-        try {
-          if (localStorage.getItem(key)) return;
-          localStorage.setItem(key, "shown");
-        } catch (e) {}
-        openModal("dailyModal", "daily");
-      }
-    }
-
     var rewardStar = document.getElementById("rewardStar");
     var celebration = document.getElementById("celebration");
     var routineActions = document.getElementById("routineActions");
     var currentRoutineMode = "";
+    var currentRoutineKey = "";
     var lastCelebrationIndex = -1;
     var celebrationTimeout = null;
 
@@ -1317,23 +966,23 @@
 
     var ROUTINES = {
       day: {
-        title: "My Daily Routine · día",
+        title: "Rutina de la mañana",
         hours: "06:00–17:59",
         tasks: [
-          { id: "dientes", icon: "🪥", label: "DIENTES" },
-          { id: "nariz", icon: "👃", label: "NARIZ" },
-          { id: "ropa", icon: "👕", label: "ROPA" }
+          { id: "dientes", icon: "😁", label: "Dientes" },
+          { id: "nariz", icon: "👃", label: "Nariz" },
+          { id: "ropa", icon: "👕", label: "Ropa" }
         ]
       },
       night: {
-        title: "My Daily Routine · noche",
+        title: "Rutina de la noche",
         hours: "18:00–05:59",
         tasks: [
-          { id: "juguetes", icon: "🧸", label: "JUGUETES" },
-          { id: "pipi", icon: "🚽", label: "PIPÍ" },
-          { id: "dientes", icon: "🪥", label: "DIENTES" },
-          { id: "nariz", icon: "👃", label: "NARIZ" },
-          { id: "pijama", icon: "🌙", label: "PIJAMA" }
+          { id: "juguetes", icon: "🧸", label: "Juguetes" },
+          { id: "pipi", icon: "🚽", label: "Pipí" },
+          { id: "dientes", icon: "😁", label: "Dientes" },
+          { id: "nariz", icon: "👃", label: "Nariz" },
+          { id: "pijama", icon: "🌙", label: "Pijama" }
         ]
       }
     };
@@ -1347,20 +996,21 @@
 
     function routineKey(mode) {
       var now = new Date();
-      if (mode === "night" && now.getHours() < 4) now.setDate(now.getDate() - 1);
+      if (mode === "night" && now.getHours() < 6) now.setDate(now.getDate() - 1);
       return "routine-" + mode + "-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
     }
 
     function updateRoutineMode() {
       var mode = getRoutineMode();
-      if (mode === currentRoutineMode && routineActions.children.length) return;
+      var key = routineKey(mode);
+      if (mode === currentRoutineMode && key === currentRoutineKey && routineActions.children.length) return;
 
       currentRoutineMode = mode;
+      currentRoutineKey = key;
       var routine = ROUTINES[mode];
 
-      document.getElementById("routineModeLabel").textContent = routine.title + " · " + routine.hours;
+      document.getElementById("routineModeLabel").textContent = routine.title;
       routineActions.innerHTML = "";
-      routineActions.style.gridTemplateColumns = "repeat(" + routine.tasks.length + ", minmax(0, 1fr))";
 
       for (var i = 0; i < routine.tasks.length; i++) {
         var task = routine.tasks[i];
@@ -1368,10 +1018,13 @@
         btn.className = "routine-btn";
         btn.setAttribute("data-task", task.id);
         btn.setAttribute("type", "button");
-        btn.innerHTML = '<div class="inner"><span class="icon">' + task.icon + '</span><span class="label">' + task.label + '</span></div>';
+        btn.tabIndex = pageIndex === 1 ? 0 : -1;
+        btn.setAttribute("aria-pressed", "false");
+        btn.innerHTML = '<div class="inner"><span class="icon" aria-hidden="true">' + task.icon + '</span><span class="label">' + task.label + '</span></div><span class="check" aria-hidden="true">✓</span>';
 
         btn.addEventListener("click", function() {
           this.classList.toggle("done");
+          this.setAttribute("aria-pressed", this.classList.contains("done") ? "true" : "false");
           saveRoutineState();
           checkRoutineComplete(true);
         });
@@ -1392,6 +1045,7 @@
       for (var i = 0; i < buttons.length; i++) {
         var task = buttons[i].getAttribute("data-task");
         buttons[i].classList.toggle("done", !!saved[task]);
+        buttons[i].setAttribute("aria-pressed", saved[task] ? "true" : "false");
       }
 
       checkRoutineComplete(false);
@@ -1409,15 +1063,10 @@
 
     function checkRoutineComplete(showCelebration) {
       var buttons = getRoutineButtons();
-      var allDone = buttons.length > 0;
-
-      for (var i = 0; i < buttons.length; i++) {
-        if (!buttons[i].classList.contains("done")) {
-          allDone = false;
-          break;
-        }
-      }
-
+      var count = 0;
+      for (var i = 0; i < buttons.length; i++) if (buttons[i].classList.contains("done")) count++;
+      var allDone = buttons.length > 0 && count === buttons.length;
+      document.getElementById("routineProgress").textContent = count + " de " + buttons.length;
       rewardStar.classList.toggle("active", allDone);
 
       if (allDone && showCelebration) {
@@ -1454,7 +1103,7 @@
     }
 
     function burstCelebration(symbols) {
-      for (var i = 0; i < 42; i++) {
+      for (var i = 0; i < 18; i++) {
         var sp = document.createElement("span");
         sp.className = "sparkle";
         sp.textContent = symbols[i % symbols.length];
@@ -1536,6 +1185,160 @@
       closeButtons[c].addEventListener("click", function() { closeModal(this.getAttribute("data-close")); });
     }
 
+    // Keep the swipe implementation independent of modern scroll-snap behavior.
+    var pageIndex = 0;
+    var track = document.getElementById("track");
+    var viewport = document.getElementById("viewport");
+    var panels = track.querySelectorAll(".page");
+    var tabs = document.querySelectorAll(".nav-tab");
+    var prevPage = document.getElementById("prevPage");
+    var nextPage = document.getElementById("nextPage");
+    function goToPage(index) {
+      pageIndex = Math.max(0, Math.min(panels.length - 1, index));
+      track.classList.remove("dragging");
+      track.style.webkitTransform = "translate3d(" + (-pageIndex * 100) + "%,0,0)";
+      track.style.transform = track.style.webkitTransform;
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle("active", i === pageIndex);
+        if (i === pageIndex) tabs[i].setAttribute("aria-current", "page");
+        else tabs[i].removeAttribute("aria-current");
+        panels[i].setAttribute("aria-hidden", i === pageIndex ? "false" : "true");
+        var controls = panels[i].querySelectorAll("button, a, input, select");
+        for (var j = 0; j < controls.length; j++) controls[j].tabIndex = i === pageIndex ? 0 : -1;
+      }
+      prevPage.disabled = pageIndex === 0;
+      nextPage.disabled = pageIndex === panels.length - 1;
+      document.getElementById("dockTime").classList.toggle("home", pageIndex === 0);
+      if (pageIndex === 2) renderFamilyPreview();
+    }
+    prevPage.addEventListener("click", function() { goToPage(pageIndex - 1); });
+    nextPage.addEventListener("click", function() { goToPage(pageIndex + 1); });
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener("click", function() {
+      goToPage(Number(this.getAttribute("data-page")));
+    });
+    document.getElementById("openSettingsButton").addEventListener("click", openSettings);
+    document.addEventListener("keydown", function(e) {
+      if (document.querySelector(".modal.open")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); goToPage(pageIndex + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); goToPage(pageIndex - 1); }
+    });
+    var drag = null, suppressClickUntil = 0;
+    viewport.addEventListener("touchstart", function(e) {
+      if (e.touches.length !== 1) { drag = null; goToPage(pageIndex); return; }
+      drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, dy: 0, direction: "", start: Date.now() };
+    }, { passive: true });
+    viewport.addEventListener("touchmove", function(e) {
+      if (!drag || e.touches.length !== 1) return;
+      drag.dx = e.touches[0].clientX - drag.x;
+      drag.dy = e.touches[0].clientY - drag.y;
+      if (!drag.direction && Math.max(Math.abs(drag.dx), Math.abs(drag.dy)) > 10) {
+        drag.direction = Math.abs(drag.dx) > Math.abs(drag.dy) * 1.2 ? "horizontal" : "vertical";
+      }
+      if (drag.direction !== "horizontal") return;
+      if (e.cancelable) e.preventDefault();
+      track.classList.add("dragging");
+      var offset = drag.dx;
+      if ((pageIndex === 0 && offset > 0) || (pageIndex === panels.length - 1 && offset < 0)) offset *= .2;
+      track.style.webkitTransform = "translate3d(" + (-pageIndex * viewport.clientWidth + offset) + "px,0,0)";
+      track.style.transform = track.style.webkitTransform;
+    }, { passive: false });
+    function endDrag(cancelled) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      if (d.direction === "horizontal") {
+        suppressClickUntil = Date.now() + 350;
+        var threshold = Math.min(115, viewport.clientWidth * .17);
+        if (!cancelled && (Math.abs(d.dx) > threshold || (Math.abs(d.dx) > 40 && Date.now() - d.start < 260))) {
+          goToPage(pageIndex + (d.dx < 0 ? 1 : -1));
+          return;
+        }
+      }
+      goToPage(pageIndex);
+    }
+    viewport.addEventListener("touchend", function() { endDrag(false); });
+    viewport.addEventListener("touchcancel", function() { endDrag(true); });
+    viewport.addEventListener("click", function(e) {
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    window.addEventListener("resize", function() { drag = null; goToPage(pageIndex); });
+
+    var activities = [
+      { id: "puzzle", icon: "🧩", label: "Hacer un puzle" },
+      { id: "pintar", icon: "🎨", label: "Pintar" },
+      { id: "libro", icon: "📒", label: "Libro de actividades" },
+      { id: "mesa", icon: "🎲", label: "Juegos de mesa" },
+      { id: "cuentos", icon: "📚", label: "Leer un cuento" },
+      { id: "construcciones", icon: "🏗️", label: "Construcciones" }
+    ];
+    var activityDateKey = "";
+    var activityState = {};
+    function todayKey() {
+      var now = new Date();
+      return now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+    }
+    function syncActivities() {
+      var key = "home-activities-" + todayKey();
+      if (key === activityDateKey) return;
+      activityDateKey = key;
+      try { activityState = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch(e) { activityState = {}; }
+      renderActivities();
+    }
+    function renderActivities() {
+      var grid = document.getElementById("activityGrid");
+      grid.innerHTML = "";
+      var count = 0;
+      for (var i = 0; i < activities.length; i++) {
+        var item = activities[i], done = !!activityState[item.id];
+        if (done) count++;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "activity-card" + (done ? " done" : "");
+        btn.setAttribute("data-activity", item.id);
+        btn.setAttribute("aria-pressed", done ? "true" : "false");
+        btn.tabIndex = pageIndex === 1 ? 0 : -1;
+        btn.innerHTML = '<span class="activity-icon" aria-hidden="true">' + item.icon + '</span><span class="activity-label">' + escapeHtml(item.label) + '</span><span class="check" aria-hidden="true">✓</span>';
+        btn.addEventListener("click", function() {
+          syncActivities();
+          var id = this.getAttribute("data-activity");
+          activityState[id] = !activityState[id];
+          try { localStorage.setItem(activityDateKey, JSON.stringify(activityState)); } catch(e) {}
+          renderActivities();
+        });
+        grid.appendChild(btn);
+      }
+      document.getElementById("activityCount").textContent = count + (count === 1 ? " hecha" : " hechas");
+    }
+
+    var calendarStatusPreview = "loading";
+    var menuStatusPreview = "loading";
+    function previewLine(label, value) {
+      return '<div class="preview-line"><span class="preview-time">' + escapeHtml(label) + '</span><span class="preview-value">' + escapeHtml(value) + '</span></div>';
+    }
+    function renderFamilyPreview() {
+      var calendar = document.getElementById("calendarPreview"), menu = document.getElementById("menuPreview");
+      if (calendarStatusPreview === "loading") calendar.textContent = "Cargando calendario…";
+      else if (calendarStatusPreview === "error") calendar.textContent = "Calendario no disponible. Revisa los ajustes.";
+      else {
+        var events = eventsForToday();
+        if (!events.length) calendar.textContent = "No hay eventos para hoy.";
+        else {
+          var html = "";
+          for (var i = 0; i < Math.min(events.length, 3); i++) html += previewLine(formatEventTime(events[i]), events[i].title);
+          if (events.length > 3) html += '<p class="section-detail">+' + (events.length - 3) + ' más en el calendario</p>';
+          calendar.innerHTML = html;
+        }
+      }
+      if (menuStatusPreview === "loading") menu.textContent = "Cargando menú…";
+      else if (menuStatusPreview === "error") menu.textContent = "Menú no disponible. Revisa los ajustes.";
+      else if (!todayMenuCache.day) menu.textContent = "No hay menú para hoy.";
+      else {
+        var day = todayMenuCache.day;
+        menu.innerHTML = previewLine("Comida", (day.comida || []).join(" · ") || "Sin definir") +
+          previewLine("Cena", (day.cena || []).join(" · ") || "Sin definir");
+      }
+    }
+
+    goToPage(0);
     setSavedBackendUrl(getSavedBackendUrl() || FIXED_CONFIG.backendUrl);
     setSavedApiToken(getSavedApiToken() || FIXED_CONFIG.apiToken);
     setSavedSheetId(getSavedSheetId() || FIXED_CONFIG.menuSheetUrl);
@@ -1553,3 +1356,4 @@
   </script>
 </body>
 </html>
+

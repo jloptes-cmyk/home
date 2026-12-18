@@ -41,9 +41,35 @@ h1,h2,h3,p { margin: 0; }
 .weather-city { font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
 .weather-desc { font-size: 15px; color: #bdc9ca; margin-top: 4px; max-width: 240px; }
 #weatherMeta, #weatherUpdated { display: none; }
-.flip-clock { display: flex; align-items: baseline; justify-content: center; font-variant-numeric: tabular-nums; letter-spacing: -.075em; font-weight: 200; font-size: 23vw; line-height: .96; color: #f5f7f6; cursor: pointer; }
+.flip-clock { border: 0; background: transparent; padding: 0; display: flex; align-items: baseline; justify-content: center; font-variant-numeric: tabular-nums; letter-spacing: -.075em; font-weight: 200; font-size: 23vw; line-height: .96; color: #f5f7f6; cursor: pointer; }
 .digit { display: block; min-width: .54em; text-align: center; }
 .colon { display: block; padding: 0 .025em; font-weight: 200; position: relative; top: -.035em; color: #bccdca; }
+.analog-face { display: none; }
+.clock-classic .digit { font-family: Georgia, "Times New Roman", serif; font-weight: 400; min-width: .54em; }
+.clock-classic .colon { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.clock-retro { letter-spacing: -.025em; font-weight: 600; font-size: 20vw; }
+.clock-retro .digit { position: relative; min-width: .57em; padding: .045em .015em .06em; margin: 0 .025em; border-radius: .07em; background: linear-gradient(180deg,rgba(0,0,0,.32) 0%,rgba(0,0,0,.32) 49%,rgba(255,255,255,.065) 50%,rgba(255,255,255,.02) 100%); box-shadow: 0 .025em .09em rgba(0,0,0,.16); }
+.clock-retro .digit::after { content: ""; height: 1px; position: absolute; top: 50%; left: 0; right: 0; background: rgba(0,0,0,.46); }
+.clock-retro .colon { padding: 0 .015em; }
+.clock-analog .digit, .clock-analog .colon { display: none; }
+.clock-analog .analog-face { display: block; position: relative; width: 42vh; height: 42vh; max-width: 430px; max-height: 430px; border: 2px solid rgba(226,240,240,.42); border-radius: 50%; background: rgba(1,8,15,.10); }
+.analog-mark { position: absolute; top: 5%; left: 49.5%; width: 1%; height: 4%; background: currentColor; border-radius: 4px; transform-origin: 50% 1125%; opacity: .46; }
+.analog-mark.major { height: 6%; transform-origin: 50% 750%; opacity: .83; }
+.clock-hand { position: absolute; left: 49.25%; width: 1.5%; bottom: 50%; border-radius: 9px; transform-origin: 50% 100%; background: currentColor; }
+.clock-hand.hour { height: 26%; width: 2.2%; left: 48.9%; }
+.clock-hand.minute { height: 37%; }
+.clock-hand.second { height: 40%; width: .66%; left: 49.67%; background: #b6d7c6; }
+.clock-center { position: absolute; width: 4%; height: 4%; left: 48%; top: 48%; border-radius: 50%; background: currentColor; }
+.clock-feedback { display: none; margin-top: 7px; color: #e4d7b6; font-size: 13px; }
+.clock-feedback.show { display: block; }
+body.night-mode.home-view .flip-clock { color: #78889b; }
+body.night-mode.home-view .analog-face { border-color: #3e4b5c; }
+body.night-mode.home-view .colon { color: #637183; }
+body.night-mode.home-view .hero-weather, body.night-mode.home-view .date-line, body.night-mode.home-view .forecast-strip { opacity: .48; }
+body.night-mode.home-view .settings-trigger, body.night-mode.home-view .reload-trigger { opacity: .44; }
+body.night-mode.home-view:not(.night-awake) .dock { opacity: 0; pointer-events: none; }
+body.night-mode.home-view.night-awake .dock { opacity: 1; pointer-events: auto; }
+.dock { transition: opacity .25s ease; }
 .date-line { font-size: 29px; font-weight: 400; margin-top: 20px; color: #cbd6d6; letter-spacing: -.02em; }
 .settings-trigger, .reload-trigger { position: absolute; top: 22px; right: 26px; z-index: 4; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: #bdc9cb; font-size: 25px; line-height: 1; }
 .settings-trigger:hover, .reload-trigger:hover { background: rgba(255,255,255,.07); }
@@ -135,6 +161,30 @@ h1,h2,h3,p { margin: 0; }
 .setting-row label { flex: 0 0 155px; color: #c2cece; font-weight: 600; padding: 10px 12px 0 0; }
 .setting-row > div, .setting-row > input { flex: 1 1 0; min-width: 0; }
 .setting-row input, .setting-row select { width: 100%; padding: 10px; font: inherit; color: #f1f5f5; background: #13262e; border: 1px solid #536a71; border-radius: 8px; -webkit-user-select: text; user-select: text; }
+.settings-section-title { color: #f0f5f2; font-size: 19px; font-weight: 650; margin-bottom: 14px; letter-spacing: -.02em; }
+.settings-section-title.connection { border-top: 1px solid rgba(255,255,255,.11); padding-top: 17px; margin-top: 22px; }
+.iris-header-actions { margin-right: 58px; display: flex; flex-direction: column; align-items: flex-end; }
+.iris-header-actions .header-date { margin-right: 0; margin-top: 8px; }
+.timer-launch { padding: 9px 13px; font-size: 14px; font-weight: 650; background: rgba(182,215,198,.13); border: 1px solid rgba(182,215,198,.42); border-radius: 11px; color: #deeee4; white-space: nowrap; }
+.timer-launch.running { background: #315746; border-color: #84b9a2; }
+.timer-modal-card { width: 610px; }
+.timer-content { display: flex; flex-direction: column; align-items: center; }
+.timer-ring { position: relative; width: 240px; height: 240px; max-width: 100%; margin: 2px auto 16px; }
+.timer-ring svg { display: block; width: 100%; height: 100%; }
+.timer-ring-track { stroke: #344e54; }
+.timer-ring-progress { stroke: #b6d7c6; transition: stroke-dashoffset .2s linear; }
+.timer-ring.finished .timer-ring-progress { stroke: #a4d5b9; }
+.timer-ring-text { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; pointer-events: none; }
+.timer-countdown { font-size: 58px; line-height: 1; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.timer-state { font-size: 14px; margin-top: 10px; color: #b6d7c6; }
+.timer-presets { display: flex; width: 100%; max-width: 490px; justify-content: center; flex-wrap: wrap; margin: -4px; }
+.timer-preset { border-radius: 9px; border: 1px solid #536a71; background: #253941; padding: 10px 11px; margin: 4px; font-size: 14px; font-weight: 600; min-width: 55px; }
+.timer-preset.selected { border-color: #b6d7c6; color: #cde8d9; background: #315746; }
+.timer-actions { display: flex; justify-content: center; margin: 16px 0 0; }
+.timer-actions button { min-width: 115px; padding: 12px 18px !important; }
+.timer-actions button + button { margin-left: 9px; }
+.timer-notice { position: fixed; z-index: 56; top: 16px; left: 50%; transform: translateX(-50%); display: none; max-width: 75%; background: #285348; box-shadow: 0 6px 22px rgba(0,0,0,.3); border: 1px solid #83b9a2; border-radius: 12px; padding: 12px 18px; color: #eef9f2; font-size: 16px; font-weight: 650; text-align: center; }
+.timer-notice.show { display: block; }
 .hint { color: #b8c5c6; margin-top: 6px; font-size: 12px; line-height: 1.35; }
 .celebration { display: none; position: fixed; z-index: 55; top: 0; left: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background: rgba(10,32,31,.94); text-align: center; pointer-events: none; }
 .celebration.show { display: flex; animation: rewardIn .4s ease both; }
@@ -253,6 +303,27 @@ body.standalone .fullscreen-hint { display: none; }
 @media (min-aspect-ratio: 16/10) and (min-height: 561px) {
   .flip-clock { font-size: 33vh; }
 }
+@media (max-height: 700px) {
+  .timer-ring { width: 190px; height: 190px; margin-bottom: 10px; }
+  .timer-countdown { font-size: 48px; }
+  .timer-actions { margin-top: 12px; }
+  .clock-analog .analog-face { width: 36vh; height: 36vh; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .timer-ring { width: 140px; height: 140px; margin-bottom: 7px; }
+  .timer-countdown { font-size: 38px; }
+  .timer-state { font-size: 12px; margin-top: 6px; }
+  .timer-preset { padding: 7px 8px; }
+  .clock-analog .analog-face { width: 32vh; height: 32vh; }
+}
+@media (orientation: portrait) {
+  .clock-analog .analog-face { width: 56vw; height: 56vw; max-width: 400px; max-height: 400px; }
+}
+@media (max-width: 700px) {
+  .iris-header-actions { margin-right: 49px; }
+  .timer-launch { padding: 8px 10px; font-size: 12px; }
+  .timer-actions button { min-width: 95px; }
+}
 @media (prefers-reduced-motion: reduce) { .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
 @media (min-width: 701px) { .home-card + .home-card { margin-top: 0; } }
 
@@ -267,9 +338,13 @@ body.standalone .fullscreen-hint { display: none; }
         <section class="page" id="pageHome" aria-label="Inicio">
           <div class="page-inner hero-inner">
             <div class="hero-main">
-              <div class="flip-clock" id="clockTapArea" aria-label="Hora actual">
+              <button type="button" class="flip-clock" id="clockTapArea" aria-label="Hora actual. Toca para escucharla." title="Escuchar la hora">
                 <span class="digit" id="h1">–</span><span class="digit" id="h2">–</span><span class="colon">:</span><span class="digit" id="m1">–</span><span class="digit" id="m2">–</span>
-              </div>
+                <span class="analog-face" aria-hidden="true"><span class="analog-mark major" style="transform:rotate(0deg);-webkit-transform:rotate(0deg)"></span><span class="analog-mark" style="transform:rotate(30deg);-webkit-transform:rotate(30deg)"></span><span class="analog-mark" style="transform:rotate(60deg);-webkit-transform:rotate(60deg)"></span><span class="analog-mark major" style="transform:rotate(90deg);-webkit-transform:rotate(90deg)"></span><span class="analog-mark" style="transform:rotate(120deg);-webkit-transform:rotate(120deg)"></span><span class="analog-mark" style="transform:rotate(150deg);-webkit-transform:rotate(150deg)"></span><span class="analog-mark major" style="transform:rotate(180deg);-webkit-transform:rotate(180deg)"></span><span class="analog-mark" style="transform:rotate(210deg);-webkit-transform:rotate(210deg)"></span><span class="analog-mark" style="transform:rotate(240deg);-webkit-transform:rotate(240deg)"></span><span class="analog-mark major" style="transform:rotate(270deg);-webkit-transform:rotate(270deg)"></span><span class="analog-mark" style="transform:rotate(300deg);-webkit-transform:rotate(300deg)"></span><span class="analog-mark" style="transform:rotate(330deg);-webkit-transform:rotate(330deg)"></span>
+                  <span class="clock-hand hour" id="analogHour"></span><span class="clock-hand minute" id="analogMinute"></span><span class="clock-hand second" id="analogSecond"></span><span class="clock-center"></span>
+                </span>
+              </button>
+              <p class="clock-feedback" id="clockFeedback" role="status"></p>
               <div class="date-line" id="dateLine">Cargando fecha…</div>
               <div class="hero-weather" aria-label="El tiempo en Viladecans">
                 <span class="weather-icon" id="weatherIcon">☀</span>
@@ -291,7 +366,10 @@ body.standalone .fullscreen-hint { display: none; }
           <div class="page-inner iris-inner">
             <header class="page-header">
               <div><h1 class="page-title">Hola, Iris</h1><p class="page-subtitle">¿Qué hacemos hoy?</p></div>
-              <span class="header-date" id="irisDate"></span>
+              <div class="iris-header-actions">
+                <button type="button" class="timer-launch" id="openTimerButton">⏱ <span id="timerLaunchLabel">Temporizador</span></button>
+                <span class="header-date" id="irisDate"></span>
+              </div>
             </header>
             <div class="iris-content">
               <section class="section-box">
@@ -367,11 +445,52 @@ body.standalone .fullscreen-hint { display: none; }
     </div>
   </div>
 
+  <button type="button" class="timer-notice" id="timerNotice" aria-label="Tiempo terminado. Abrir temporizador">⏱ ¡Tiempo terminado!</button>
+  <div class="modal" id="timerModal" role="dialog" aria-modal="true" aria-labelledby="timerTitle">
+    <div class="modal-card timer-modal-card">
+      <div class="modal-header"><h2 class="modal-title" id="timerTitle">Temporizador</h2></div>
+      <div class="modal-content timer-content">
+        <div class="timer-ring" id="timerRing">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="timer-ring-track" cx="60" cy="60" r="52" fill="none" stroke-width="9"/>
+            <circle class="timer-ring-progress" id="timerProgress" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7256" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="timer-ring-text"><span class="timer-countdown" id="timerCountdown">05:00</span><span class="timer-state" id="timerStateLabel" role="status">Listo para empezar</span></div>
+        </div>
+        <div class="timer-presets" aria-label="Duración">
+          <button type="button" class="timer-preset" data-minutes="1">1 min</button>
+          <button type="button" class="timer-preset" data-minutes="2">2 min</button>
+          <button type="button" class="timer-preset selected" data-minutes="5">5 min</button>
+          <button type="button" class="timer-preset" data-minutes="10">10 min</button>
+          <button type="button" class="timer-preset" data-minutes="15">15 min</button>
+          <button type="button" class="timer-preset" data-minutes="20">20 min</button>
+          <button type="button" class="timer-preset" data-minutes="30">30 min</button>
+        </div>
+        <div class="timer-actions"><button type="button" id="timerReset" class="close">Reiniciar</button><button type="button" id="timerStartPause" class="primary">Empezar</button></div>
+      </div>
+      <div class="modal-footer"><button class="close" type="button" data-close="timerModal">Cerrar</button></div>
+    </div>
+  </div>
+
   <div class="modal" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header"><h2 class="modal-title">Ajustes</h2></div>
       <div class="modal-content">
-
+        <h3 class="settings-section-title">Pantalla y sonido</h3>
+        <div class="setting-row">
+          <label for="clockStyleInput">Estilo de reloj</label>
+          <div><select id="clockStyleInput"><option value="minimal">Minimalista</option><option value="retro">Flip retro</option><option value="classic">Clásico</option><option value="analog">Analógico</option></select></div>
+        </div>
+        <div class="setting-row">
+          <label for="nightModeInput">Modo nocturno</label>
+          <div><select id="nightModeInput"><option value="auto">Automático</option><option value="off">Desactivado</option></select>
+            <p class="hint">Atenúa el reloj y oculta la navegación por la noche. Toca la pantalla para recuperar los controles.</p></div>
+        </div>
+        <div class="setting-row">
+          <label for="clockVoiceInput">Reloj con voz</label>
+          <div><select id="clockVoiceInput"><option value="on">Activado</option><option value="off">Desactivado</option></select><p class="hint">Toca el reloj para escuchar la hora en castellano.</p></div>
+        </div>
+        <h3 class="settings-section-title connection">Conexiones</h3>
         <div class="setting-row">
           <label for="backendUrlInput">Backend calendario</label>
           <div>
@@ -462,6 +581,12 @@ body.standalone .fullscreen-hint { display: none; }
     var lastWeather = null;
     var solarTimes = readSolarTimes();
     var lastSolarMinute = null;
+    var displayPrefs = readDisplayPrefs();
+    var nightWakeUntil = 0;
+    var timerState = readTimerState();
+    var timerAudioContext = null;
+    var activeSpeech = null;
+    var clockFeedbackTimeout = null;
     var madridClockFormatter = null;
     try {
       madridClockFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -513,8 +638,10 @@ body.standalone .fullscreen-hint { display: none; }
         renderFamilyPreview();
       }
       document.getElementById("dockTime").textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
-      document.getElementById("clockTapArea").setAttribute("aria-label", pad2(now.getHours()) + ":" + pad2(now.getMinutes()));
-
+      document.getElementById("clockTapArea").setAttribute("aria-label", pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + (displayPrefs.voice ? ". Toca para escuchar la hora." : ""));
+      updateAnalogClock(now);
+      updateTimer();
+      expireNightWake();
       applyAutomaticTheme();
       updateRoutineMode();
       syncActivities();
@@ -774,6 +901,9 @@ body.standalone .fullscreen-hint { display: none; }
       var times = solarTimes[local.date];
       if (!validSolarTimes(times)) times = estimatedSolarTimes(local.date);
       var colors = solarPaletteAt(local.minute, times);
+      var isNight = local.minute <= times.rise - 60 || local.minute >= times.set + 65;
+      document.body.classList.toggle("night-mode", displayPrefs.night && isNight);
+      if (!displayPrefs.night || !isNight) { document.body.classList.remove("night-awake"); nightWakeUntil = 0; }
       var rgb = function(color) { return "rgb(" + color.join(",") + ")"; };
       document.body.style.backgroundColor = rgb(colors[2]);
       document.body.style.backgroundImage = "linear-gradient(155deg, " +
@@ -1278,7 +1408,234 @@ body.standalone .fullscreen-hint { display: none; }
       }
     }
 
+    function readDisplayPrefs() {
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("home-display-v1") || "{}") || {}; } catch (e) {}
+      return { style: ["minimal","retro","classic","analog"].indexOf(saved.style) >= 0 ? saved.style : "minimal",
+        night: saved.night !== false, voice: saved.voice !== false };
+    }
+
+    function applyDisplayPrefs() {
+      var clock = document.getElementById("clockTapArea");
+      clock.classList.remove("clock-retro", "clock-classic", "clock-analog");
+      if (displayPrefs.style !== "minimal") clock.classList.add("clock-" + displayPrefs.style);
+      clock.setAttribute("title", displayPrefs.voice ? "Escuchar la hora" : "Hora actual");
+      updateAnalogClock(new Date());
+      lastSolarMinute = null;
+      applyAutomaticTheme();
+    }
+
+    function saveDisplayPrefs() {
+      var style = document.getElementById("clockStyleInput").value;
+      displayPrefs = { style: ["minimal","retro","classic","analog"].indexOf(style) >= 0 ? style : "minimal",
+        night: document.getElementById("nightModeInput").value !== "off",
+        voice: document.getElementById("clockVoiceInput").value !== "off" };
+      try { localStorage.setItem("home-display-v1", JSON.stringify(displayPrefs)); } catch (e) {}
+      if (!displayPrefs.voice) {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      applyDisplayPrefs();
+    }
+
+    function updateAnalogClock(now) {
+      if (displayPrefs.style !== "analog") return;
+      var angles = [(now.getHours() % 12) * 30 + now.getMinutes() * .5,
+        now.getMinutes() * 6 + now.getSeconds() * .1, now.getSeconds() * 6];
+      var ids = ["analogHour","analogMinute","analogSecond"];
+      for (var i = 0; i < ids.length; i++) {
+        var hand = document.getElementById(ids[i]);
+        hand.style.webkitTransform = "rotate(" + angles[i] + "deg)";
+        hand.style.transform = hand.style.webkitTransform;
+      }
+    }
+
+    function awakenNightControls() {
+      if (!document.body.classList.contains("night-mode")) return;
+      nightWakeUntil = Date.now() + 15000;
+      document.body.classList.add("night-awake");
+    }
+
+    function expireNightWake() {
+      if (nightWakeUntil && Date.now() >= nightWakeUntil) {
+        nightWakeUntil = 0;
+        document.body.classList.remove("night-awake");
+      }
+    }
+
+    function spokenTime(now) {
+      var hour = now.getHours(), minute = now.getMinutes();
+      if (hour === 0 && minute === 0) return "Es medianoche.";
+      if (hour === 12 && minute === 0) return "Es mediodía.";
+      var h = hour % 12 || 12;
+      var period = hour < 6 || hour >= 21 ? "de la noche" : hour < 12 ? "de la mañana" : "de la tarde";
+      var base = h === 1 ? "Es la una" : "Son las " + h;
+      return base + (minute === 0 ? " en punto" : " y " + (minute === 1 ? "un minuto" : minute)) + " " + period + ".";
+    }
+
+    function showClockFeedback(message) {
+      var node = document.getElementById("clockFeedback");
+      node.textContent = message;
+      node.classList.add("show");
+      clearTimeout(clockFeedbackTimeout);
+      clockFeedbackTimeout = setTimeout(function() { node.classList.remove("show"); }, 3500);
+    }
+
+    function speakCurrentTime() {
+      awakenNightControls();
+      if (!displayPrefs.voice) return;
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        showClockFeedback("La voz no está disponible en este navegador.");
+        return;
+      }
+      try {
+        var synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) return;
+        var speech = new window.SpeechSynthesisUtterance(spokenTime(new Date()));
+        speech.lang = "es-ES";
+        speech.rate = .94;
+        try {
+          var voices = synth.getVoices();
+          for (var i = 0; i < voices.length; i++) {
+            if (voices[i].lang === "es-ES" && voices[i].localService) { speech.voice = voices[i]; break; }
+          }
+        } catch (e) {}
+        activeSpeech = speech;
+        speech.onend = function() { activeSpeech = null; };
+        speech.onerror = function(event) {
+          activeSpeech = null;
+          if (!event || (event.error !== "canceled" && event.error !== "interrupted")) showClockFeedback("No se pudo reproducir la voz. Comprueba el volumen y la voz del iPad.");
+        };
+        synth.speak(speech);
+      } catch (e) { showClockFeedback("No se pudo activar la voz."); }
+    }
+
+    function readTimerState() {
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("home-timer-v1") || "{}") || {}; } catch (e) {}
+      var duration = Number(saved.duration);
+      if (!isFinite(duration) || duration < 60 || duration > 1800) duration = 300;
+      var remaining = typeof saved.remaining === "number" && isFinite(saved.remaining) ? Math.max(0, Math.min(duration, saved.remaining)) : duration;
+      var end = typeof saved.end === "number" && isFinite(saved.end) && saved.end > 0 ? saved.end : 0;
+      return { duration: duration, remaining: remaining, end: end };
+    }
+
+    function saveTimer() {
+      try { localStorage.setItem("home-timer-v1", JSON.stringify(timerState)); } catch (e) {}
+    }
+
+    function timerDisplay(seconds) {
+      return pad2(Math.floor(seconds / 60)) + ":" + pad2(seconds % 60);
+    }
+
+    function prepareTimerAudio() {
+      try {
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!timerAudioContext) timerAudioContext = new AudioCtor();
+        if (timerAudioContext.state === "suspended" && timerAudioContext.resume) {
+          var resumed = timerAudioContext.resume();
+          if (resumed && resumed.catch) resumed.catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function playTimerChime() {
+      try {
+        if (!timerAudioContext || timerAudioContext.state === "suspended") return;
+        var time = timerAudioContext.currentTime;
+        for (var i = 0; i < 3; i++) {
+          var osc = timerAudioContext.createOscillator(), gain = timerAudioContext.createGain();
+          var start = time + i * .24;
+          osc.type = "sine"; osc.frequency.value = i === 1 ? 784 : 659;
+          gain.gain.setValueAtTime(.0001, start);
+          gain.gain.exponentialRampToValueAtTime(.07, start + .025);
+          gain.gain.exponentialRampToValueAtTime(.0001, start + .19);
+          osc.connect(gain); gain.connect(timerAudioContext.destination);
+          osc.start(start); osc.stop(start + .20);
+        }
+      } catch (e) {}
+    }
+
+    function updateTimer() {
+      var wasRunning = timerState.end > 0;
+      if (wasRunning) {
+        timerState.remaining = Math.max(0, Math.min(timerState.duration, Math.ceil((timerState.end - Date.now()) / 1000)));
+        if (!timerState.remaining) {
+          timerState.end = 0;
+          saveTimer();
+          if (!document.getElementById("timerModal").classList.contains("open")) document.getElementById("timerNotice").classList.add("show");
+          playTimerChime();
+        }
+      }
+      var running = timerState.end > 0, finished = !timerState.remaining;
+      var text = timerDisplay(timerState.remaining);
+      var state = finished ? "¡Tiempo terminado!" : running ? "En marcha" : timerState.remaining < timerState.duration ? "En pausa" : "Listo para empezar";
+      var countdown = document.getElementById("timerCountdown");
+      if (countdown.textContent !== text) countdown.textContent = text;
+      var stateLabel = document.getElementById("timerStateLabel");
+      if (stateLabel.textContent !== state) stateLabel.textContent = state;
+      var progress = document.getElementById("timerProgress");
+      progress.setAttribute("stroke-dashoffset", String(326.7256 * (1 - timerState.remaining / timerState.duration)));
+      progress.style.strokeDashoffset = String(326.7256 * (1 - timerState.remaining / timerState.duration));
+      document.getElementById("timerRing").classList.toggle("finished", finished);
+      var launch = document.getElementById("openTimerButton");
+      launch.classList.toggle("running", running);
+      document.getElementById("timerLaunchLabel").textContent = running || (!finished && timerState.remaining < timerState.duration) ? text : "Temporizador";
+      var toggle = document.getElementById("timerStartPause");
+      toggle.textContent = running ? "Pausar" : finished ? "Repetir" : timerState.remaining < timerState.duration ? "Continuar" : "Empezar";
+      var presets = document.querySelectorAll(".timer-preset");
+      for (var i = 0; i < presets.length; i++) {
+        var selected = Number(presets[i].getAttribute("data-minutes")) * 60 === timerState.duration;
+        presets[i].classList.toggle("selected", selected);
+        presets[i].setAttribute("aria-pressed", selected ? "true" : "false");
+        presets[i].disabled = running;
+      }
+    }
+
+    function resetTimer(duration) {
+      timerState = { duration: duration, remaining: duration, end: 0 };
+      document.getElementById("timerNotice").classList.remove("show");
+      saveTimer();
+      updateTimer();
+    }
+
+    function toggleTimer() {
+      updateTimer();
+      if (timerState.end > 0) {
+        timerState.end = 0;
+      } else {
+        if (!timerState.remaining) timerState.remaining = timerState.duration;
+        prepareTimerAudio();
+        timerState.end = Date.now() + timerState.remaining * 1000;
+        document.getElementById("timerNotice").classList.remove("show");
+      }
+      saveTimer();
+      updateTimer();
+    }
+
+    function openTimer() {
+      document.getElementById("timerNotice").classList.remove("show");
+      updateTimer();
+      document.getElementById("timerModal").classList.add("open");
+    }
+
+    document.getElementById("openTimerButton").addEventListener("click", openTimer);
+    document.getElementById("timerNotice").addEventListener("click", openTimer);
+    document.getElementById("timerStartPause").addEventListener("click", toggleTimer);
+    document.getElementById("timerReset").addEventListener("click", function() { resetTimer(timerState.duration); });
+    var timerPresetButtons = document.querySelectorAll(".timer-preset");
+    for (var t = 0; t < timerPresetButtons.length; t++) timerPresetButtons[t].addEventListener("click", function() {
+      if (!timerState.end) resetTimer(Number(this.getAttribute("data-minutes")) * 60);
+    });
+
+    document.addEventListener("touchstart", awakenNightControls, { passive: true });
+    document.addEventListener("mousedown", awakenNightControls);
+    document.addEventListener("keydown", awakenNightControls);
+
     function openSettings() {
+      document.getElementById("clockStyleInput").value = displayPrefs.style;
+      document.getElementById("nightModeInput").value = displayPrefs.night ? "auto" : "off";
+      document.getElementById("clockVoiceInput").value = displayPrefs.voice ? "on" : "off";
       var backendUrlInput = document.getElementById("backendUrlInput");
       var apiTokenInput = document.getElementById("apiTokenInput");
       if (backendUrlInput) backendUrlInput.value = getSavedBackendUrl();
@@ -1288,21 +1645,7 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById("settingsModal").classList.add("open");
     }
 
-    var tapCount = 0;
-    var tapTimer = null;
-
-    document.getElementById("clockTapArea").addEventListener("click", function() {
-      tapCount++;
-      clearTimeout(tapTimer);
-
-      if (tapCount >= 5) {
-        tapCount = 0;
-        openSettings();
-        return;
-      }
-
-      tapTimer = setTimeout(function() { tapCount = 0; }, 1500);
-    });
+    document.getElementById("clockTapArea").addEventListener("click", speakCurrentTime);
 
     document.getElementById("openCalendar").addEventListener("click", function() { openModal("calendarModal", "calendar"); });
     document.getElementById("openMenu").addEventListener("click", function() { openModal("menuModal", "menu"); });
@@ -1313,6 +1656,7 @@ body.standalone .fullscreen-hint { display: none; }
     });
 
     document.getElementById("saveSettings").addEventListener("click", function() {
+      saveDisplayPrefs();
       var backendUrlInput = document.getElementById("backendUrlInput");
       var apiTokenInput = document.getElementById("apiTokenInput");
       var calendarSelect = document.getElementById("calendarSelect");
@@ -1332,9 +1676,7 @@ body.standalone .fullscreen-hint { display: none; }
       loadCalendarList();
       loadMenuData();
 
-      if (calendarSelect && calendarSelect.value) {
-        closeModal("settingsModal");
-      }
+      closeModal("settingsModal");
     });
 
     var closeButtons = document.querySelectorAll("[data-close]");
@@ -1366,6 +1708,7 @@ body.standalone .fullscreen-hint { display: none; }
       prevPage.disabled = pageIndex === 0;
       nextPage.disabled = pageIndex === panels.length - 1;
       document.getElementById("dockTime").classList.toggle("home", pageIndex === 0);
+      document.body.classList.toggle("home-view", pageIndex === 0);
       if (pageIndex === 2) renderFamilyPreview();
     }
     prevPage.addEventListener("click", function() { goToPage(pageIndex - 1); });
@@ -1521,6 +1864,7 @@ body.standalone .fullscreen-hint { display: none; }
     setSavedSheetId(getSavedSheetId() || FIXED_CONFIG.menuSheetUrl);
     setSavedSheetName(getSavedSheetName() || FIXED_CONFIG.menuSheetName);
     setupFullscreenMode();
+    applyDisplayPrefs();
     updateClock();
     loadWeather();
     loadCalendarList();

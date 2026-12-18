@@ -564,6 +564,7 @@ body.standalone .fullscreen-hint { display: none; }
       longitude: 2.0167,
       timezone: "Europe/Madrid",
       weatherRefreshMs: 5 * 60 * 1000,
+      idleReturnMs: 3 * 60 * 1000,
       calendarRefreshMs: 5 * 60 * 1000,
       menuRefreshMs: 5 * 60 * 1000
     };
@@ -640,6 +641,7 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById("dockTime").textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
       document.getElementById("clockTapArea").setAttribute("aria-label", pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + (displayPrefs.voice ? ". Toca para escuchar la hora." : ""));
       updateAnalogClock(now);
+      checkIdleReturn(now.getTime());
       updateTimer();
       expireNightWake();
       applyAutomaticTheme();
@@ -1228,7 +1230,10 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById(id).classList.add("open");
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "settingsModal") settingsDirty = false;
+    }
 
     var rewardStar = document.getElementById("rewardStar");
     var celebration = document.getElementById("celebration");
@@ -1633,6 +1638,7 @@ body.standalone .fullscreen-hint { display: none; }
     document.addEventListener("keydown", awakenNightControls);
 
     function openSettings() {
+      settingsDirty = false;
       document.getElementById("clockStyleInput").value = displayPrefs.style;
       document.getElementById("nightModeInput").value = displayPrefs.night ? "auto" : "off";
       document.getElementById("clockVoiceInput").value = displayPrefs.voice ? "on" : "off";
@@ -1686,6 +1692,48 @@ body.standalone .fullscreen-hint { display: none; }
 
     // Keep the swipe implementation independent of modern scroll-snap behavior.
     var pageIndex = 0;
+    var lastInteractionAt = Date.now();
+    var settingsDirty = false;
+
+    function noteInteraction() {
+      lastInteractionAt = Date.now();
+    }
+
+    function checkIdleReturn(now) {
+      // Compare wall-clock timestamps rather than accumulating intervals:
+      // Safari may throttle timers while the iPad is asleep.
+      if (now < lastInteractionAt) { lastInteractionAt = now; return; }
+      if (now - lastInteractionAt < APP_CONFIG.idleReturnMs) return;
+
+      var open = document.querySelectorAll(".modal.open");
+      if (pageIndex === 0 && !open.length) return;
+      var settings = document.getElementById("settingsModal");
+      // Don't discard edits the user hasn't saved.
+      if (settingsDirty && settings.classList.contains("open")) return;
+      for (var i = 0; i < open.length; i++) closeModal(open[i].id);
+
+      // Returning to the clock never stops or resets a running timer.
+      drag = null;
+      suppressClickUntil = 0;
+      goToPage(0);
+      lastInteractionAt = now;
+    }
+
+    // Capture interactions on all screens and dialogs, including swipes and
+    // scrolling with a finger. Network refreshes and timer ticks aren't activity.
+    var interactionEvents = ["touchstart", "touchmove", "touchend", "mousedown", "mousemove",
+      "keydown", "wheel", "click", "input", "change"];
+    for (var ev = 0; ev < interactionEvents.length; ev++) {
+      document.addEventListener(interactionEvents[ev], noteInteraction, true);
+    }
+    var settingsDialog = document.getElementById("settingsModal");
+    settingsDialog.addEventListener("input", function() { settingsDirty = true; });
+    settingsDialog.addEventListener("change", function() { settingsDirty = true; });
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden) checkIdleReturn(Date.now());
+    });
+    window.addEventListener("pageshow", function() { checkIdleReturn(Date.now()); });
+
     var track = document.getElementById("track");
     var viewport = document.getElementById("viewport");
     var panels = track.querySelectorAll(".page");
@@ -1693,7 +1741,9 @@ body.standalone .fullscreen-hint { display: none; }
     var prevPage = document.getElementById("prevPage");
     var nextPage = document.getElementById("nextPage");
     function goToPage(index) {
-      pageIndex = Math.max(0, Math.min(panels.length - 1, index));
+      var nextIndex = Math.max(0, Math.min(panels.length - 1, index));
+      if (nextIndex !== pageIndex) noteInteraction();
+      pageIndex = nextIndex;
       track.classList.remove("dragging");
       track.style.webkitTransform = "translate3d(" + (-pageIndex * 100) + "%,0,0)";
       track.style.transform = track.style.webkitTransform;

@@ -192,7 +192,7 @@ body.night-mode.home-view.night-awake .dock { opacity: 1; pointer-events: auto; 
 .timer-modal-card { width: 610px; }
 .timer-content { display: flex; flex-direction: column; align-items: center; }
 .timer-ring { position: relative; width: 240px; height: 240px; max-width: 100%; margin: 2px auto 16px; }
-.timer-ring svg { display: block; width: 100%; height: 100%; }
+.timer-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .timer-options { display: flex; width: 100%; justify-content: center; margin: 0 0 12px; }
 .timer-option { flex: 1 1 0; min-width: 0; max-width: 260px; margin: 0 5px; }
 .timer-option label { display: block; margin-bottom: 5px; color: #b6c4c6; font-size: 12px; }
@@ -201,17 +201,17 @@ body.night-mode.home-view.night-awake .dock { opacity: 1; pointer-events: auto; 
 .timer-ring.timer-style-led .timer-circle-svg { display: none; }
 .timer-ring.timer-style-led .timer-led-svg { display: block; }
 .timer-led { stroke: #34434d; stroke-width: 2.8; stroke-linecap: round; transition: stroke .25s ease; }
-.timer-led.lit { stroke: #ff685b; filter: drop-shadow(0 0 1.5px #ff5947); }
+.timer-led.lit { stroke: #ff8072; -webkit-filter: drop-shadow(0 0 2.6px rgba(255,62,47,.95)); filter: drop-shadow(0 0 2.6px rgba(255,62,47,.95)); }
 .timer-led-back { fill: #101d26; stroke: #3e5260; stroke-width: 1.1; }
 .timer-bar-meter { display: none; }
 .timer-ring.timer-style-bar { max-width: 430px; width: 100%; height: 182px; background: #142a33; border-radius: 15px; border: 1px solid #496069; }
 .timer-ring.timer-style-bar svg { display: none; }
 .timer-style-bar .timer-ring-text { bottom: 20%; }
-.timer-style-bar .timer-bar-meter { position: absolute; left: 8%; right: 8%; bottom: 15%; height: 13px; overflow: hidden; display: block; background: #384b52; border-radius: 7px; }
-.timer-bar-fill { display: block; height: 100%; width: 100%; background: #b6d7c6; border-radius: 7px; transition: width .25s linear; }
+.timer-style-bar .timer-bar-meter { position: absolute; left: 8%; right: 8%; bottom: 15%; height: 13px; overflow: visible; display: block; background: #293d49; border-radius: 7px; }
+.timer-bar-fill { display: block; height: 100%; width: 100%; background: #65c7ff; background: linear-gradient(90deg, #399cff, #86dcff); border-radius: 7px; box-shadow: 0 0 6px rgba(99,205,255,.9), 0 0 16px rgba(38,144,255,.56), inset 0 1px 2px rgba(228,248,255,.6); transition: width .25s linear; }
 .timer-ring-track { stroke: #344e54; }
-.timer-ring-progress { stroke: #b6d7c6; transition: stroke-dashoffset .2s linear; }
-.timer-ring.finished .timer-ring-progress { stroke: #a4d5b9; }
+.timer-ring-progress { stroke: #75ceff; -webkit-filter: drop-shadow(0 0 2px rgba(100,204,255,.95)) drop-shadow(0 0 4px rgba(40,132,255,.65)); filter: drop-shadow(0 0 2px rgba(100,204,255,.95)) drop-shadow(0 0 4px rgba(40,132,255,.65)); transition: stroke-dashoffset .2s linear; }
+.timer-ring.finished .timer-ring-progress, .timer-ring.finished .timer-bar-fill { opacity: 0; -webkit-filter: none; filter: none; box-shadow: none; }
 .timer-ring-text { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; pointer-events: none; }
 .timer-countdown { font-size: 58px; line-height: 1; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
 .timer-state { font-size: 14px; margin-top: 10px; color: #b6d7c6; }

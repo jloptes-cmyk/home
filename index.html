@@ -45,8 +45,9 @@ h1,h2,h3,p { margin: 0; }
 .digit { display: block; min-width: .54em; text-align: center; }
 .colon { display: block; padding: 0 .025em; font-weight: 200; position: relative; top: -.035em; color: #bccdca; }
 .date-line { font-size: 29px; font-weight: 400; margin-top: 20px; color: #cbd6d6; letter-spacing: -.02em; }
-.settings-trigger { position: absolute; top: 22px; right: 26px; z-index: 4; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: #bdc9cb; font-size: 25px; line-height: 1; }
-.settings-trigger:hover { background: rgba(255,255,255,.07); }
+.settings-trigger, .reload-trigger { position: absolute; top: 22px; right: 26px; z-index: 4; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: #bdc9cb; font-size: 25px; line-height: 1; }
+.settings-trigger:hover, .reload-trigger:hover { background: rgba(255,255,255,.07); }
+.reload-trigger { top: 72px; font-size: 30px; }
 .dock { position: relative; z-index: 5; flex: 0 0 66px; padding: 8px 26px 13px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.09); background: rgba(9,16,24,.24); }
 .dock-arrows { width: 112px; display: flex; justify-content: space-between; }
 .arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: transparent; font-size: 28px; line-height: 1; color: #e3ebe9; }
@@ -260,6 +261,7 @@ body.standalone .fullscreen-hint { display: none; }
 <body>
   <div class="app">
     <button class="settings-trigger" id="openSettingsButton" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
+    <button class="reload-trigger" id="reloadButton" type="button" aria-label="Recargar página" title="Recargar página">↻</button>
     <main class="viewport" id="viewport" aria-label="Pantallas de Home">
       <div class="track" id="track">
         <section class="page" id="pageHome" aria-label="Inicio">
@@ -1370,6 +1372,26 @@ body.standalone .fullscreen-hint { display: none; }
     nextPage.addEventListener("click", function() { goToPage(pageIndex + 1); });
     for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener("click", function() {
       goToPage(Number(this.getAttribute("data-page")));
+    });
+    function reloadPageUrl(href, stamp) {
+      // Keep other parameters and the hash, but replace the reload token every time.
+      var hashIndex = href.indexOf("#");
+      var hash = hashIndex === -1 ? "" : href.slice(hashIndex);
+      var base = hashIndex === -1 ? href : href.slice(0, hashIndex);
+      var queryIndex = base.indexOf("?");
+      var path = queryIndex === -1 ? base : base.slice(0, queryIndex);
+      var old = queryIndex === -1 ? [] : base.slice(queryIndex + 1).split("&");
+      var params = [];
+      for (var i = 0; i < old.length; i++) {
+        if (old[i] && old[i].split("=")[0] !== "_reload") params.push(old[i]);
+      }
+      params.push("_reload=" + stamp);
+      return path + "?" + params.join("&") + hash;
+    }
+
+    document.getElementById("reloadButton").addEventListener("click", function() {
+      // Changing the query forces a fresh HTML request without clearing localStorage.
+      window.location.replace(reloadPageUrl(window.location.href, Date.now()));
     });
     document.getElementById("openSettingsButton").addEventListener("click", openSettings);
     document.addEventListener("keydown", function(e) {

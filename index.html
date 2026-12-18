@@ -47,10 +47,32 @@ h1,h2,h3,p { margin: 0; }
 .analog-face { display: none; }
 .clock-classic .digit { font-family: Georgia, "Times New Roman", serif; font-weight: 400; min-width: .54em; }
 .clock-classic .colon { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
-.clock-retro { letter-spacing: -.025em; font-weight: 600; font-size: 20vw; }
-.clock-retro .digit { position: relative; min-width: .57em; padding: .045em .015em .06em; margin: 0 .025em; border-radius: .07em; background: linear-gradient(180deg,rgba(0,0,0,.32) 0%,rgba(0,0,0,.32) 49%,rgba(255,255,255,.065) 50%,rgba(255,255,255,.02) 100%); box-shadow: 0 .025em .09em rgba(0,0,0,.16); }
-.clock-retro .digit::after { content: ""; height: 1px; position: absolute; top: 50%; left: 0; right: 0; background: rgba(0,0,0,.46); }
+.clock-retro { letter-spacing: -.025em; font-weight: 600; align-items: center; }
+.flip-card { display: none; }
+.clock-retro .digit { position: relative; flex: 0 0 .61em; width: .61em; min-width: .61em; height: 1.10em; margin: 0 .022em; padding: 0; border-radius: .07em; box-shadow: 0 .025em .09em rgba(0,0,0,.24); -webkit-perspective: 4em; perspective: 4em; }
+.clock-retro .digit-value { visibility: hidden; }
+.clock-retro .flip-card { display: block; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+.flip-half { position: absolute; display: block; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; text-align: center; }
+.flip-half::before { content: attr(data-digit); position: absolute; height: 200%; left: 0; right: 0; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.flip-half.top { top: 0; border-radius: .07em .07em 0 0; background: #192b38; border-bottom: 1px solid rgba(0,0,0,.60); }
+.flip-half.top::before { top: 0; }
+.flip-half.bottom { bottom: 0; border-radius: 0 0 .07em .07em; background: #203746; border-top: 1px solid rgba(255,255,255,.07); }
+.flip-half.bottom::before { bottom: 0; }
+.flip-old-top, .flip-new-bottom { display: none; z-index: 3; }
+.flip-old-top { -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+.flip-new-bottom { -webkit-transform-origin: 50% 0%; transform-origin: 50% 0%; }
+.clock-retro .digit.flip-animated .flip-old-top { display: block; -webkit-animation: flipFall .30s ease-in both; animation: flipFall .30s ease-in both; }
+.clock-retro .digit.flip-animated .flip-new-bottom { display: block; -webkit-animation: flipReveal .32s .30s ease-out both; animation: flipReveal .32s .30s ease-out both; }
+@-webkit-keyframes flipFall { 0% { -webkit-transform: rotateX(0deg); } 100% { -webkit-transform: rotateX(-90deg); } }
+@keyframes flipFall { 0% { transform: rotateX(0deg); } 100% { transform: rotateX(-90deg); } }
+@-webkit-keyframes flipReveal { 0% { -webkit-transform: rotateX(90deg); } 100% { -webkit-transform: rotateX(0deg); } }
+@keyframes flipReveal { 0% { transform: rotateX(90deg); } 100% { transform: rotateX(0deg); } }
 .clock-retro .colon { padding: 0 .015em; }
+.clock-period { display: none; color: #c1d1d2; font-size: .12em; align-self: center; font-weight: 650; letter-spacing: .08em; margin-left: .55em; }
+.clock-12 .clock-period { display: block; }
+body.night-mode.home-view .clock-period { color: #78889b; }
+body.night-mode.home-view .flip-half.top { background: #101c27; }
+body.night-mode.home-view .flip-half.bottom { background: #152431; }
 .clock-analog .digit, .clock-analog .colon { display: none; }
 .clock-analog .analog-face { display: block; position: relative; width: 42vh; height: 42vh; max-width: 430px; max-height: 430px; border: 2px solid rgba(226,240,240,.42); border-radius: 50%; background: rgba(1,8,15,.10); }
 .analog-mark { position: absolute; top: 5%; left: 49.5%; width: 1%; height: 4%; background: currentColor; border-radius: 4px; transform-origin: 50% 1125%; opacity: .46; }
@@ -171,19 +193,35 @@ body.night-mode.home-view.night-awake .dock { opacity: 1; pointer-events: auto; 
 .timer-content { display: flex; flex-direction: column; align-items: center; }
 .timer-ring { position: relative; width: 240px; height: 240px; max-width: 100%; margin: 2px auto 16px; }
 .timer-ring svg { display: block; width: 100%; height: 100%; }
+.timer-options { display: flex; width: 100%; justify-content: center; margin: 0 0 12px; }
+.timer-option { flex: 1 1 0; min-width: 0; max-width: 260px; margin: 0 5px; }
+.timer-option label { display: block; margin-bottom: 5px; color: #b6c4c6; font-size: 12px; }
+.timer-option select { width: 100%; padding: 8px; border: 1px solid #536a71; color: #e9f1f0; background: #192d34; border-radius: 8px; font: inherit; font-size: 14px; }
+.timer-ring .timer-led-svg { display: none; }
+.timer-ring.timer-style-led .timer-circle-svg { display: none; }
+.timer-ring.timer-style-led .timer-led-svg { display: block; }
+.timer-led { stroke: #34434d; stroke-width: 2.8; stroke-linecap: round; transition: stroke .25s ease; }
+.timer-led.lit { stroke: #ff685b; filter: drop-shadow(0 0 1.5px #ff5947); }
+.timer-led-back { fill: #101d26; stroke: #3e5260; stroke-width: 1.1; }
+.timer-bar-meter { display: none; }
+.timer-ring.timer-style-bar { max-width: 430px; width: 100%; height: 182px; background: #142a33; border-radius: 15px; border: 1px solid #496069; }
+.timer-ring.timer-style-bar svg { display: none; }
+.timer-style-bar .timer-ring-text { bottom: 20%; }
+.timer-style-bar .timer-bar-meter { position: absolute; left: 8%; right: 8%; bottom: 15%; height: 13px; overflow: hidden; display: block; background: #384b52; border-radius: 7px; }
+.timer-bar-fill { display: block; height: 100%; width: 100%; background: #b6d7c6; border-radius: 7px; transition: width .25s linear; }
 .timer-ring-track { stroke: #344e54; }
 .timer-ring-progress { stroke: #b6d7c6; transition: stroke-dashoffset .2s linear; }
 .timer-ring.finished .timer-ring-progress { stroke: #a4d5b9; }
 .timer-ring-text { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; pointer-events: none; }
 .timer-countdown { font-size: 58px; line-height: 1; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
 .timer-state { font-size: 14px; margin-top: 10px; color: #b6d7c6; }
-.timer-presets { display: flex; width: 100%; max-width: 490px; justify-content: center; flex-wrap: wrap; margin: -4px; }
-.timer-preset { border-radius: 9px; border: 1px solid #536a71; background: #253941; padding: 10px 11px; margin: 4px; font-size: 14px; font-weight: 600; min-width: 55px; }
+.timer-presets { display: flex; width: 100%; max-width: 550px; justify-content: center; flex-wrap: wrap; margin: -4px; }
+.timer-preset { border-radius: 9px; border: 1px solid #536a71; background: #253941; padding: 10px 11px; margin: 4px; font-size: 14px; font-weight: 600; min-width: 55px; flex: 0 0 calc(25% - 8px); }
 .timer-preset.selected { border-color: #b6d7c6; color: #cde8d9; background: #315746; }
 .timer-actions { display: flex; justify-content: center; margin: 16px 0 0; }
 .timer-actions button { min-width: 115px; padding: 12px 18px !important; }
 .timer-actions button + button { margin-left: 9px; }
-.timer-notice { position: fixed; z-index: 56; top: 16px; left: 50%; transform: translateX(-50%); display: none; max-width: 75%; background: #285348; box-shadow: 0 6px 22px rgba(0,0,0,.3); border: 1px solid #83b9a2; border-radius: 12px; padding: 12px 18px; color: #eef9f2; font-size: 16px; font-weight: 650; text-align: center; }
+.timer-notice { position: fixed; z-index: 61; top: 16px; left: 50%; transform: translateX(-50%); display: none; max-width: 75%; background: #285348; box-shadow: 0 6px 22px rgba(0,0,0,.3); border: 1px solid #83b9a2; border-radius: 12px; padding: 12px 18px; color: #eef9f2; font-size: 16px; font-weight: 650; text-align: center; }
 .timer-notice.show { display: block; }
 .hint { color: #b8c5c6; margin-top: 6px; font-size: 12px; line-height: 1.35; }
 .celebration { display: none; position: fixed; z-index: 55; top: 0; left: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background: rgba(10,32,31,.94); text-align: center; pointer-events: none; }
@@ -305,12 +343,15 @@ body.standalone .fullscreen-hint { display: none; }
 }
 @media (max-height: 700px) {
   .timer-ring { width: 190px; height: 190px; margin-bottom: 10px; }
+  .timer-ring.timer-style-bar { height: 145px; }
   .timer-countdown { font-size: 48px; }
   .timer-actions { margin-top: 12px; }
   .clock-analog .analog-face { width: 36vh; height: 36vh; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .timer-ring { width: 140px; height: 140px; margin-bottom: 7px; }
+  .timer-ring.timer-style-bar { height: 120px; }
+  .timer-options { margin-bottom: 6px; }
   .timer-countdown { font-size: 38px; }
   .timer-state { font-size: 12px; margin-top: 6px; }
   .timer-preset { padding: 7px 8px; }
@@ -324,7 +365,9 @@ body.standalone .fullscreen-hint { display: none; }
   .timer-launch { padding: 8px 10px; font-size: 12px; }
   .timer-actions button { min-width: 95px; }
 }
-@media (prefers-reduced-motion: reduce) { .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
+@media (orientation: portrait) { .clock-retro.clock-12 { font-size: 25vw; } }
+@media (max-width: 640px) { .clock-retro.clock-12 { font-size: 25vw; } }
+@media (prefers-reduced-motion: reduce) { .flip-old-top, .flip-new-bottom { -webkit-animation: none !important; animation: none !important; } .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
 @media (min-width: 701px) { .home-card + .home-card { margin-top: 0; } }
 
 </style>
@@ -339,10 +382,11 @@ body.standalone .fullscreen-hint { display: none; }
           <div class="page-inner hero-inner">
             <div class="hero-main">
               <button type="button" class="flip-clock" id="clockTapArea" aria-label="Hora actual. Toca para escucharla." title="Escuchar la hora">
-                <span class="digit" id="h1">–</span><span class="digit" id="h2">–</span><span class="colon">:</span><span class="digit" id="m1">–</span><span class="digit" id="m2">–</span>
+                <span class="digit" id="h1"><span class="digit-value" id="h1Value">–</span><span class="flip-card" aria-hidden="true"><span class="flip-half top" id="h1Top" data-digit="–"></span><span class="flip-half bottom" id="h1Bottom" data-digit="–"></span><span class="flip-half top flip-old-top" id="h1OldTop" data-digit="–"></span><span class="flip-half bottom flip-new-bottom" id="h1NewBottom" data-digit="–"></span></span></span><span class="digit" id="h2"><span class="digit-value" id="h2Value">–</span><span class="flip-card" aria-hidden="true"><span class="flip-half top" id="h2Top" data-digit="–"></span><span class="flip-half bottom" id="h2Bottom" data-digit="–"></span><span class="flip-half top flip-old-top" id="h2OldTop" data-digit="–"></span><span class="flip-half bottom flip-new-bottom" id="h2NewBottom" data-digit="–"></span></span></span><span class="colon">:</span><span class="digit" id="m1"><span class="digit-value" id="m1Value">–</span><span class="flip-card" aria-hidden="true"><span class="flip-half top" id="m1Top" data-digit="–"></span><span class="flip-half bottom" id="m1Bottom" data-digit="–"></span><span class="flip-half top flip-old-top" id="m1OldTop" data-digit="–"></span><span class="flip-half bottom flip-new-bottom" id="m1NewBottom" data-digit="–"></span></span></span><span class="digit" id="m2"><span class="digit-value" id="m2Value">–</span><span class="flip-card" aria-hidden="true"><span class="flip-half top" id="m2Top" data-digit="–"></span><span class="flip-half bottom" id="m2Bottom" data-digit="–"></span><span class="flip-half top flip-old-top" id="m2OldTop" data-digit="–"></span><span class="flip-half bottom flip-new-bottom" id="m2NewBottom" data-digit="–"></span></span></span>
                 <span class="analog-face" aria-hidden="true"><span class="analog-mark major" style="transform:rotate(0deg);-webkit-transform:rotate(0deg)"></span><span class="analog-mark" style="transform:rotate(30deg);-webkit-transform:rotate(30deg)"></span><span class="analog-mark" style="transform:rotate(60deg);-webkit-transform:rotate(60deg)"></span><span class="analog-mark major" style="transform:rotate(90deg);-webkit-transform:rotate(90deg)"></span><span class="analog-mark" style="transform:rotate(120deg);-webkit-transform:rotate(120deg)"></span><span class="analog-mark" style="transform:rotate(150deg);-webkit-transform:rotate(150deg)"></span><span class="analog-mark major" style="transform:rotate(180deg);-webkit-transform:rotate(180deg)"></span><span class="analog-mark" style="transform:rotate(210deg);-webkit-transform:rotate(210deg)"></span><span class="analog-mark" style="transform:rotate(240deg);-webkit-transform:rotate(240deg)"></span><span class="analog-mark major" style="transform:rotate(270deg);-webkit-transform:rotate(270deg)"></span><span class="analog-mark" style="transform:rotate(300deg);-webkit-transform:rotate(300deg)"></span><span class="analog-mark" style="transform:rotate(330deg);-webkit-transform:rotate(330deg)"></span>
                   <span class="clock-hand hour" id="analogHour"></span><span class="clock-hand minute" id="analogMinute"></span><span class="clock-hand second" id="analogSecond"></span><span class="clock-center"></span>
                 </span>
+                <span class="clock-period" id="clockPeriod" aria-hidden="true"></span>
               </button>
               <p class="clock-feedback" id="clockFeedback" role="status"></p>
               <div class="date-line" id="dateLine">Cargando fecha…</div>
@@ -450,14 +494,21 @@ body.standalone .fullscreen-hint { display: none; }
     <div class="modal-card timer-modal-card">
       <div class="modal-header"><h2 class="modal-title" id="timerTitle">Temporizador</h2></div>
       <div class="modal-content timer-content">
+        <div class="timer-options">
+          <div class="timer-option"><label for="timerSlotSelect">Temporizador</label><select id="timerSlotSelect"><option id="timerSlot0" value="0">1</option><option id="timerSlot1" value="1">2</option><option id="timerSlot2" value="2">3</option></select></div>
+          <div class="timer-option"><label for="timerStyleSelect">Diseño</label><select id="timerStyleSelect"><option value="circle">Circular</option><option value="led">Luces rojas</option><option value="bar">Barra de progreso</option></select></div>
+        </div>
         <div class="timer-ring" id="timerRing">
-          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <svg class="timer-circle-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
             <circle class="timer-ring-track" cx="60" cy="60" r="52" fill="none" stroke-width="9"/>
             <circle class="timer-ring-progress" id="timerProgress" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7256" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
           </svg>
+          <svg class="timer-led-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="timer-led-back" cx="60" cy="60" r="58"/><line class="timer-led" id="timerLed0" x1="60.00" y1="16.00" x2="60.00" y2="6.00"/><line class="timer-led" id="timerLed1" x1="64.60" y1="16.24" x2="65.64" y2="6.30"/><line class="timer-led" id="timerLed2" x1="69.15" y1="16.96" x2="71.23" y2="7.18"/><line class="timer-led" id="timerLed3" x1="73.60" y1="18.15" x2="76.69" y2="8.64"/><line class="timer-led" id="timerLed4" x1="77.90" y1="19.80" x2="81.96" y2="10.67"/><line class="timer-led" id="timerLed5" x1="82.00" y1="21.89" x2="87.00" y2="13.23"/><line class="timer-led" id="timerLed6" x1="85.86" y1="24.40" x2="91.74" y2="16.31"/><line class="timer-led" id="timerLed7" x1="89.44" y1="27.30" x2="96.13" y2="19.87"/><line class="timer-led" id="timerLed8" x1="92.70" y1="30.56" x2="100.13" y2="23.87"/><line class="timer-led" id="timerLed9" x1="95.60" y1="34.14" x2="103.69" y2="28.26"/><line class="timer-led" id="timerLed10" x1="98.11" y1="38.00" x2="106.77" y2="33.00"/><line class="timer-led" id="timerLed11" x1="100.20" y1="42.10" x2="109.33" y2="38.04"/><line class="timer-led" id="timerLed12" x1="101.85" y1="46.40" x2="111.36" y2="43.31"/><line class="timer-led" id="timerLed13" x1="103.04" y1="50.85" x2="112.82" y2="48.77"/><line class="timer-led" id="timerLed14" x1="103.76" y1="55.40" x2="113.70" y2="54.36"/><line class="timer-led" id="timerLed15" x1="104.00" y1="60.00" x2="114.00" y2="60.00"/><line class="timer-led" id="timerLed16" x1="103.76" y1="64.60" x2="113.70" y2="65.64"/><line class="timer-led" id="timerLed17" x1="103.04" y1="69.15" x2="112.82" y2="71.23"/><line class="timer-led" id="timerLed18" x1="101.85" y1="73.60" x2="111.36" y2="76.69"/><line class="timer-led" id="timerLed19" x1="100.20" y1="77.90" x2="109.33" y2="81.96"/><line class="timer-led" id="timerLed20" x1="98.11" y1="82.00" x2="106.77" y2="87.00"/><line class="timer-led" id="timerLed21" x1="95.60" y1="85.86" x2="103.69" y2="91.74"/><line class="timer-led" id="timerLed22" x1="92.70" y1="89.44" x2="100.13" y2="96.13"/><line class="timer-led" id="timerLed23" x1="89.44" y1="92.70" x2="96.13" y2="100.13"/><line class="timer-led" id="timerLed24" x1="85.86" y1="95.60" x2="91.74" y2="103.69"/><line class="timer-led" id="timerLed25" x1="82.00" y1="98.11" x2="87.00" y2="106.77"/><line class="timer-led" id="timerLed26" x1="77.90" y1="100.20" x2="81.96" y2="109.33"/><line class="timer-led" id="timerLed27" x1="73.60" y1="101.85" x2="76.69" y2="111.36"/><line class="timer-led" id="timerLed28" x1="69.15" y1="103.04" x2="71.23" y2="112.82"/><line class="timer-led" id="timerLed29" x1="64.60" y1="103.76" x2="65.64" y2="113.70"/><line class="timer-led" id="timerLed30" x1="60.00" y1="104.00" x2="60.00" y2="114.00"/><line class="timer-led" id="timerLed31" x1="55.40" y1="103.76" x2="54.36" y2="113.70"/><line class="timer-led" id="timerLed32" x1="50.85" y1="103.04" x2="48.77" y2="112.82"/><line class="timer-led" id="timerLed33" x1="46.40" y1="101.85" x2="43.31" y2="111.36"/><line class="timer-led" id="timerLed34" x1="42.10" y1="100.20" x2="38.04" y2="109.33"/><line class="timer-led" id="timerLed35" x1="38.00" y1="98.11" x2="33.00" y2="106.77"/><line class="timer-led" id="timerLed36" x1="34.14" y1="95.60" x2="28.26" y2="103.69"/><line class="timer-led" id="timerLed37" x1="30.56" y1="92.70" x2="23.87" y2="100.13"/><line class="timer-led" id="timerLed38" x1="27.30" y1="89.44" x2="19.87" y2="96.13"/><line class="timer-led" id="timerLed39" x1="24.40" y1="85.86" x2="16.31" y2="91.74"/><line class="timer-led" id="timerLed40" x1="21.89" y1="82.00" x2="13.23" y2="87.00"/><line class="timer-led" id="timerLed41" x1="19.80" y1="77.90" x2="10.67" y2="81.96"/><line class="timer-led" id="timerLed42" x1="18.15" y1="73.60" x2="8.64" y2="76.69"/><line class="timer-led" id="timerLed43" x1="16.96" y1="69.15" x2="7.18" y2="71.23"/><line class="timer-led" id="timerLed44" x1="16.24" y1="64.60" x2="6.30" y2="65.64"/><line class="timer-led" id="timerLed45" x1="16.00" y1="60.00" x2="6.00" y2="60.00"/><line class="timer-led" id="timerLed46" x1="16.24" y1="55.40" x2="6.30" y2="54.36"/><line class="timer-led" id="timerLed47" x1="16.96" y1="50.85" x2="7.18" y2="48.77"/><line class="timer-led" id="timerLed48" x1="18.15" y1="46.40" x2="8.64" y2="43.31"/><line class="timer-led" id="timerLed49" x1="19.80" y1="42.10" x2="10.67" y2="38.04"/><line class="timer-led" id="timerLed50" x1="21.89" y1="38.00" x2="13.23" y2="33.00"/><line class="timer-led" id="timerLed51" x1="24.40" y1="34.14" x2="16.31" y2="28.26"/><line class="timer-led" id="timerLed52" x1="27.30" y1="30.56" x2="19.87" y2="23.87"/><line class="timer-led" id="timerLed53" x1="30.56" y1="27.30" x2="23.87" y2="19.87"/><line class="timer-led" id="timerLed54" x1="34.14" y1="24.40" x2="28.26" y2="16.31"/><line class="timer-led" id="timerLed55" x1="38.00" y1="21.89" x2="33.00" y2="13.23"/><line class="timer-led" id="timerLed56" x1="42.10" y1="19.80" x2="38.04" y2="10.67"/><line class="timer-led" id="timerLed57" x1="46.40" y1="18.15" x2="43.31" y2="8.64"/><line class="timer-led" id="timerLed58" x1="50.85" y1="16.96" x2="48.77" y2="7.18"/><line class="timer-led" id="timerLed59" x1="55.40" y1="16.24" x2="54.36" y2="6.30"/></svg>
+          <div class="timer-bar-meter" aria-hidden="true"><span class="timer-bar-fill" id="timerBarFill"></span></div>
           <div class="timer-ring-text"><span class="timer-countdown" id="timerCountdown">05:00</span><span class="timer-state" id="timerStateLabel" role="status">Listo para empezar</span></div>
         </div>
         <div class="timer-presets" aria-label="Duración">
+          <button type="button" class="timer-preset" data-minutes="0.5">30 s</button>
           <button type="button" class="timer-preset" data-minutes="1">1 min</button>
           <button type="button" class="timer-preset" data-minutes="2">2 min</button>
           <button type="button" class="timer-preset selected" data-minutes="5">5 min</button>
@@ -480,6 +531,10 @@ body.standalone .fullscreen-hint { display: none; }
         <div class="setting-row">
           <label for="clockStyleInput">Estilo de reloj</label>
           <div><select id="clockStyleInput"><option value="minimal">Minimalista</option><option value="retro">Flip retro</option><option value="classic">Clásico</option><option value="analog">Analógico</option></select></div>
+        </div>
+        <div class="setting-row">
+          <label for="clockFormatInput">Formato de hora</label>
+          <div><select id="clockFormatInput"><option value="24">24 horas · 14:30</option><option value="12">12 horas · 02:30 PM</option></select></div>
         </div>
         <div class="setting-row">
           <label for="nightModeInput">Modo nocturno</label>
@@ -584,7 +639,11 @@ body.standalone .fullscreen-hint { display: none; }
     var lastSolarMinute = null;
     var displayPrefs = readDisplayPrefs();
     var nightWakeUntil = 0;
-    var timerState = readTimerState();
+    var timerCollection = readTimerCollection();
+    var timerSlots = timerCollection.slots;
+    var timerSelected = timerCollection.selected;
+    var timerState = timerSlots[timerSelected];
+    var timerNoticeSlot = timerSelected;
     var timerAudioContext = null;
     var activeSpeech = null;
     var clockFeedbackTimeout = null;
@@ -612,23 +671,64 @@ body.standalone .fullscreen-hint { display: none; }
         .replace(/'/g, "&#039;");
     }
 
+    function formatClockTime(now) {
+      var hour = now.getHours(), minute = pad2(now.getMinutes());
+      var period = displayPrefs.format === "12" ? (hour < 12 ? "AM" : "PM") : "";
+      var hh = pad2(period ? hour % 12 || 12 : hour);
+      return { digits: hh + minute, period: period, text: hh + ":" + minute + (period ? " " + period : "") };
+    }
+
+    function setClockDigit(id, next, animate) {
+      var card = document.getElementById(id);
+      var value = document.getElementById(id + "Value");
+      var previous = value.textContent;
+      var top = document.getElementById(id + "Top");
+      var bottom = document.getElementById(id + "Bottom");
+      var oldTop = document.getElementById(id + "OldTop");
+      var newBottom = document.getElementById(id + "NewBottom");
+      if (card._flipTimer) clearTimeout(card._flipTimer);
+      card._flipGeneration = (card._flipGeneration || 0) + 1;
+      var generation = card._flipGeneration;
+      card.classList.remove("flip-animated");
+      value.textContent = next;
+      top.setAttribute("data-digit", next);
+      bottom.setAttribute("data-digit", next);
+      oldTop.setAttribute("data-digit", previous);
+      newBottom.setAttribute("data-digit", next);
+      if (!animate || previous === next || !/^[0-9]$/.test(previous)) return;
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      if (reduce) return;
+      bottom.setAttribute("data-digit", previous);
+      void card.offsetWidth;
+      card.classList.add("flip-animated");
+      card._flipTimer = setTimeout(function() {
+        if (card._flipGeneration !== generation) return;
+        bottom.setAttribute("data-digit", next);
+        card.classList.remove("flip-animated");
+        card._flipTimer = null;
+      }, 650);
+    }
+
+    function renderClockTime(now, animate) {
+      var time = formatClockTime(now);
+      var key = time.digits + time.period;
+      if (key !== lastClockValue || !animate) {
+        for (var i = 0; i < digitIds.length; i++) {
+          var next = time.digits.charAt(i);
+          var previous = document.getElementById(digitIds[i] + "Value").textContent;
+          if (!animate || previous !== next) setClockDigit(digitIds[i], next, animate && displayPrefs.style === "retro");
+        }
+        lastClockValue = key;
+      }
+      document.getElementById("clockPeriod").textContent = time.period;
+      document.getElementById("dockTime").textContent = time.text;
+      document.getElementById("clockTapArea").setAttribute("aria-label", time.text + (displayPrefs.voice ? ". Toca para escuchar la hora." : ""));
+    }
+
     function updateClock() {
       var now = new Date();
-      var value = pad2(now.getHours()) + pad2(now.getMinutes());
-
-      if (value !== lastClockValue) {
-        for (var i = 0; i < digitIds.length; i++) {
-          var el = document.getElementById(digitIds[i]);
-          var next = value.charAt(i);
-          if (el.textContent !== next) {
-            el.textContent = next;
-            el.classList.remove("changed");
-            void el.offsetWidth;
-            el.classList.add("changed");
-          }
-        }
-        lastClockValue = value;
-      }
+      renderClockTime(now, true);
 
       var dateText = now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
       var formattedDate = capitalize(dateText);
@@ -638,8 +738,6 @@ body.standalone .fullscreen-hint { display: none; }
         document.getElementById("familyDate").textContent = formattedDate;
         renderFamilyPreview();
       }
-      document.getElementById("dockTime").textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
-      document.getElementById("clockTapArea").setAttribute("aria-label", pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + (displayPrefs.voice ? ". Toca para escuchar la hora." : ""));
       updateAnalogClock(now);
       checkIdleReturn(now.getTime());
       updateTimer();
@@ -1171,7 +1269,7 @@ body.standalone .fullscreen-hint { display: none; }
 
     function formatEventTime(ev) {
       if (ev.allDay) return "Todo día";
-      return new Date(ev.start).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      return formatClockTime(new Date(ev.start)).text;
     }
 
     function buildCalendarHtml(showAll) {
@@ -1417,7 +1515,7 @@ body.standalone .fullscreen-hint { display: none; }
       var saved = {};
       try { saved = JSON.parse(localStorage.getItem("home-display-v1") || "{}") || {}; } catch (e) {}
       return { style: ["minimal","retro","classic","analog"].indexOf(saved.style) >= 0 ? saved.style : "minimal",
-        night: saved.night !== false, voice: saved.voice !== false };
+        night: saved.night !== false, voice: saved.voice !== false, format: saved.format === "12" ? "12" : "24" };
     }
 
     function applyDisplayPrefs() {
@@ -1425,7 +1523,10 @@ body.standalone .fullscreen-hint { display: none; }
       clock.classList.remove("clock-retro", "clock-classic", "clock-analog");
       if (displayPrefs.style !== "minimal") clock.classList.add("clock-" + displayPrefs.style);
       clock.setAttribute("title", displayPrefs.voice ? "Escuchar la hora" : "Hora actual");
+      clock.classList.toggle("clock-12", displayPrefs.format === "12");
+      renderClockTime(new Date(), false);
       updateAnalogClock(new Date());
+      renderFamilyPreview();
       lastSolarMinute = null;
       applyAutomaticTheme();
     }
@@ -1434,7 +1535,8 @@ body.standalone .fullscreen-hint { display: none; }
       var style = document.getElementById("clockStyleInput").value;
       displayPrefs = { style: ["minimal","retro","classic","analog"].indexOf(style) >= 0 ? style : "minimal",
         night: document.getElementById("nightModeInput").value !== "off",
-        voice: document.getElementById("clockVoiceInput").value !== "off" };
+        voice: document.getElementById("clockVoiceInput").value !== "off",
+        format: document.getElementById("clockFormatInput").value === "12" ? "12" : "24" };
       try { localStorage.setItem("home-display-v1", JSON.stringify(displayPrefs)); } catch (e) {}
       if (!displayPrefs.voice) {
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
@@ -1514,18 +1616,40 @@ body.standalone .fullscreen-hint { display: none; }
       } catch (e) { showClockFeedback("No se pudo activar la voz."); }
     }
 
+    function normalizeTimer(saved, fallbackStyle) {
+      saved = saved || {};
+      var duration = Number(saved.duration);
+      if (!isFinite(duration) || duration < 30 || duration > 1800) duration = 300;
+      duration = Math.round(duration);
+      var remaining = typeof saved.remaining === "number" && isFinite(saved.remaining) ? Math.max(0, Math.min(duration, Math.round(saved.remaining))) : duration;
+      var end = typeof saved.end === "number" && isFinite(saved.end) && saved.end > 0 ? saved.end : 0;
+      var style = ["circle","led","bar"].indexOf(saved.style) >= 0 ? saved.style : fallbackStyle;
+      return { duration: duration, remaining: remaining, end: end, style: style };
+    }
+
     function readTimerState() {
       var saved = {};
       try { saved = JSON.parse(localStorage.getItem("home-timer-v1") || "{}") || {}; } catch (e) {}
-      var duration = Number(saved.duration);
-      if (!isFinite(duration) || duration < 60 || duration > 1800) duration = 300;
-      var remaining = typeof saved.remaining === "number" && isFinite(saved.remaining) ? Math.max(0, Math.min(duration, saved.remaining)) : duration;
-      var end = typeof saved.end === "number" && isFinite(saved.end) && saved.end > 0 ? saved.end : 0;
-      return { duration: duration, remaining: remaining, end: end };
+      return normalizeTimer(saved, "circle");
+    }
+
+    function readTimerCollection() {
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("home-timers-v2") || "{}") || {}; } catch (e) {}
+      var old = Array.isArray(saved.slots) ? saved.slots : [readTimerState()];
+      var defaults = ["circle","led","bar"], slots = [];
+      for (var i = 0; i < 3; i++) slots.push(normalizeTimer(old[i], defaults[i]));
+      var selected = Number(saved.selected);
+      return { slots: slots, selected: selected === 1 || selected === 2 ? selected : 0 };
     }
 
     function saveTimer() {
-      try { localStorage.setItem("home-timer-v1", JSON.stringify(timerState)); } catch (e) {}
+      timerSlots[timerSelected] = timerState;
+      try {
+        localStorage.setItem("home-timers-v2", JSON.stringify({ slots: timerSlots, selected: timerSelected }));
+        // Keep the original timer saved too, for backwards compatibility.
+        localStorage.setItem("home-timer-v1", JSON.stringify(timerSlots[0]));
+      } catch (e) {}
     }
 
     function timerDisplay(seconds) {
@@ -1562,15 +1686,31 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function updateTimer() {
-      var wasRunning = timerState.end > 0;
-      if (wasRunning) {
-        timerState.remaining = Math.max(0, Math.min(timerState.duration, Math.ceil((timerState.end - Date.now()) / 1000)));
-        if (!timerState.remaining) {
-          timerState.end = 0;
-          saveTimer();
-          if (!document.getElementById("timerModal").classList.contains("open")) document.getElementById("timerNotice").classList.add("show");
-          playTimerChime();
+      timerSlots[timerSelected] = timerState;
+      var now = Date.now(), finishedSlots = [], activeCount = 0, activeSlot = null;
+      for (var i = 0; i < timerSlots.length; i++) {
+        var slot = timerSlots[i];
+        if (slot.end > 0) {
+          slot.remaining = Math.max(0, Math.min(slot.duration, Math.ceil((slot.end - now) / 1000)));
+          if (!slot.remaining) { slot.end = 0; finishedSlots.push(i); }
         }
+        if (slot.end) { activeCount++; activeSlot = slot; }
+        var option = document.getElementById("timerSlot" + i);
+        var label = "Temporizador " + (i + 1) + (slot.end ? " · " + timerDisplay(slot.remaining) : !slot.remaining ? " · Listo" : slot.remaining < slot.duration ? " · Pausa" : "");
+        if (option.textContent !== label) option.textContent = label;
+      }
+      if (finishedSlots.length) {
+        saveTimer();
+        var modalOpen = document.getElementById("timerModal").classList.contains("open");
+        for (var f = 0; f < finishedSlots.length; f++) {
+          if (!modalOpen || finishedSlots[f] !== timerSelected) {
+            timerNoticeSlot = finishedSlots[f];
+            var notice = document.getElementById("timerNotice");
+            notice.textContent = "⏱ Temporizador " + (timerNoticeSlot + 1) + " · ¡Tiempo terminado!";
+            notice.classList.add("show");
+          }
+        }
+        playTimerChime();
       }
       var running = timerState.end > 0, finished = !timerState.remaining;
       var text = timerDisplay(timerState.remaining);
@@ -1580,26 +1720,45 @@ body.standalone .fullscreen-hint { display: none; }
       var stateLabel = document.getElementById("timerStateLabel");
       if (stateLabel.textContent !== state) stateLabel.textContent = state;
       var progress = document.getElementById("timerProgress");
-      progress.setAttribute("stroke-dashoffset", String(326.7256 * (1 - timerState.remaining / timerState.duration)));
-      progress.style.strokeDashoffset = String(326.7256 * (1 - timerState.remaining / timerState.duration));
-      document.getElementById("timerRing").classList.toggle("finished", finished);
+      var fraction = timerState.remaining / timerState.duration;
+      var offset = String(326.7256 * (1 - fraction));
+      progress.setAttribute("stroke-dashoffset", offset);
+      progress.style.strokeDashoffset = offset;
+      var ring = document.getElementById("timerRing");
+      ring.classList.toggle("finished", finished);
+      ring.classList.toggle("timer-style-led", timerState.style === "led");
+      ring.classList.toggle("timer-style-bar", timerState.style === "bar");
+      var lights = Math.ceil(60 * fraction);
+      for (var led = 0; led < 60; led++) document.getElementById("timerLed" + led).classList.toggle("lit", led < lights);
+      document.getElementById("timerBarFill").style.width = (100 * fraction) + "%";
       var launch = document.getElementById("openTimerButton");
-      launch.classList.toggle("running", running);
-      document.getElementById("timerLaunchLabel").textContent = running || (!finished && timerState.remaining < timerState.duration) ? text : "Temporizador";
+      launch.classList.toggle("running", activeCount > 0);
+      document.getElementById("timerLaunchLabel").textContent = activeCount > 1 ? activeCount + " activos" : activeCount === 1 ? timerDisplay(activeSlot.remaining) : !finished && timerState.remaining < timerState.duration ? text : "Temporizador";
       var toggle = document.getElementById("timerStartPause");
       toggle.textContent = running ? "Pausar" : finished ? "Repetir" : timerState.remaining < timerState.duration ? "Continuar" : "Empezar";
       var presets = document.querySelectorAll(".timer-preset");
-      for (var i = 0; i < presets.length; i++) {
-        var selected = Number(presets[i].getAttribute("data-minutes")) * 60 === timerState.duration;
-        presets[i].classList.toggle("selected", selected);
-        presets[i].setAttribute("aria-pressed", selected ? "true" : "false");
-        presets[i].disabled = running;
+      for (var j = 0; j < presets.length; j++) {
+        var selected = Number(presets[j].getAttribute("data-minutes")) * 60 === timerState.duration;
+        presets[j].classList.toggle("selected", selected);
+        presets[j].setAttribute("aria-pressed", selected ? "true" : "false");
+        presets[j].disabled = running;
       }
     }
 
+    function selectTimerSlot(index) {
+      if (index !== 0 && index !== 1 && index !== 2) return;
+      updateTimer();
+      timerSelected = index;
+      timerState = timerSlots[index];
+      document.getElementById("timerSlotSelect").value = String(index);
+      document.getElementById("timerStyleSelect").value = timerState.style;
+      saveTimer();
+      updateTimer();
+    }
+
     function resetTimer(duration) {
-      timerState = { duration: duration, remaining: duration, end: 0 };
-      document.getElementById("timerNotice").classList.remove("show");
+      timerState = { duration: duration, remaining: duration, end: 0, style: timerState.style };
+      if (timerNoticeSlot === timerSelected) document.getElementById("timerNotice").classList.remove("show");
       saveTimer();
       updateTimer();
     }
@@ -1612,7 +1771,7 @@ body.standalone .fullscreen-hint { display: none; }
         if (!timerState.remaining) timerState.remaining = timerState.duration;
         prepareTimerAudio();
         timerState.end = Date.now() + timerState.remaining * 1000;
-        document.getElementById("timerNotice").classList.remove("show");
+        if (timerNoticeSlot === timerSelected) document.getElementById("timerNotice").classList.remove("show");
       }
       saveTimer();
       updateTimer();
@@ -1621,11 +1780,20 @@ body.standalone .fullscreen-hint { display: none; }
     function openTimer() {
       document.getElementById("timerNotice").classList.remove("show");
       updateTimer();
+      document.getElementById("timerSlotSelect").value = String(timerSelected);
+      document.getElementById("timerStyleSelect").value = timerState.style;
       document.getElementById("timerModal").classList.add("open");
     }
 
     document.getElementById("openTimerButton").addEventListener("click", openTimer);
-    document.getElementById("timerNotice").addEventListener("click", openTimer);
+    document.getElementById("timerNotice").addEventListener("click", function() { selectTimerSlot(timerNoticeSlot); openTimer(); });
+    document.getElementById("timerSlotSelect").addEventListener("change", function() { selectTimerSlot(Number(this.value)); });
+    document.getElementById("timerStyleSelect").addEventListener("change", function() {
+      if (["circle","led","bar"].indexOf(this.value) === -1) return;
+      timerState.style = this.value;
+      saveTimer();
+      updateTimer();
+    });
     document.getElementById("timerStartPause").addEventListener("click", toggleTimer);
     document.getElementById("timerReset").addEventListener("click", function() { resetTimer(timerState.duration); });
     var timerPresetButtons = document.querySelectorAll(".timer-preset");
@@ -1640,6 +1808,7 @@ body.standalone .fullscreen-hint { display: none; }
     function openSettings() {
       settingsDirty = false;
       document.getElementById("clockStyleInput").value = displayPrefs.style;
+      document.getElementById("clockFormatInput").value = displayPrefs.format;
       document.getElementById("nightModeInput").value = displayPrefs.night ? "auto" : "off";
       document.getElementById("clockVoiceInput").value = displayPrefs.voice ? "on" : "off";
       var backendUrlInput = document.getElementById("backendUrlInput");

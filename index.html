@@ -447,6 +447,7 @@ body.standalone .fullscreen-hint { display: none; }
 .tg-dot.current { border-color:#6292ca; background:#6292ca; color:white; }
 .tg-dot.done { border-color:#79c49d; background:#e1f8e9; color:#24794c; }
 .tg-cue { display:flex; justify-content:center; align-items:center; margin:0 auto 16px; min-height:82px; }
+.tg-cue-replay { border:0; border-radius:20px; background:#fff; padding:8px 26px; box-shadow:0 3px 0 #c9dbe5; }
 .tg-cue .tg-scenery { width:210px; height:112px; }
 .tg-cue .tg-digital { width:230px; }
 .tg-cue .tg-analog { width:128px;height:128px; }
@@ -2502,7 +2503,7 @@ body.standalone .fullscreen-hint { display: none; }
     function openTimeGame() {
       document.getElementById("timeGameModal").classList.add("open");tgMap(true);noteInteraction();
     }
-    var tgDayNames=["Mañana","Mediodía","Tarde","Noche"],tgScenes=["morning","noon","afternoon","night"],tgDayIcons=["🥣","🍽️","🛝","🛏️"];
+    var tgDayNames=["Mañana","Mediodía","Tarde","Noche"],tgScenes=["morning","noon","afternoon","night"],tgDayIcons=["🥣","🍽️","⚽","🛏️"];
     var tgRelative=["Ayer","Hoy","Mañana"],tgRelativeIcons=["⬅️","📍","➡️"];
     function tgScene(i,icon) {
       return '<div class="tg-scenery '+tgScenes[i]+'"><span class="tg-orb"></span><span class="tg-hill"></span><span class="tg-hill second"></span><span class="tg-scene-icon">'+(icon||tgDayIcons[i])+'</span></div>';
@@ -2590,7 +2591,7 @@ body.standalone .fullscreen-hint { display: none; }
         var events=[
           [0,"🥣","¿En qué parte del día desayunamos?","Desayunamos por la mañana."],
           [0,"🌅","¿En qué parte del día sale el sol?","El sol sale por la mañana."],
-          [0,"🪥","Acabas de levantarte de la cama y te lavas los dientes. ¿Qué parte del día es?","Nos levantamos por la mañana."],
+          [0,"👕","Acabas de levantarte de la cama y te vistes. ¿Qué parte del día es?","Nos levantamos por la mañana."],
           [1,"🍽️","Es la hora de comer al mediodía. ¿Cómo está el sol? Toca el momento del día.","Al mediodía el sol está alto."],
           [1,"☀️","El sol está muy alto en el cielo, es hora de comer. ¿Qué momento es?","Es mediodía."],
           [2,"🍎","Es la hora de merendar después de comer. ¿Qué parte del día es?","Merendamos por la tarde."],
@@ -2675,7 +2676,8 @@ body.standalone .fullscreen-hint { display: none; }
       var progress=tgNode(panel,"div","tg-progress");
       for(var j=0;j<round.questions.length;j++)tgNode(progress,"span","tg-dot"+(j===round.index?" current":j<round.index?" done":""),j<round.index?"✓":String(j+1));
       tgNode(panel,"h2","tg-prompt",escapeHtml(q.prompt));
-      tgNode(panel,"div","tg-cue",q.cue);
+      if(q.cue.indexOf("🔊")>=0)tgButton(panel,"tg-cue tg-cue-replay",q.cue,"Escuchar la pregunta",function(){tgSpeak(q.prompt);});
+      else tgNode(panel,"div","tg-cue",q.cue);
       var options=tgNode(panel,"div","tg-options"),buttons=[];
       var feedback=tgNode(panel,"div","tg-feedback","");
       feedback.setAttribute("role","status");

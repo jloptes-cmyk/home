@@ -508,7 +508,12 @@ body.standalone .fullscreen-hint { display: none; }
 @media (max-width:680px) { .tg-content { padding:13px 10px 18px; }.tg-top { padding:9px 12px; }.tg-top-title { font-size:18px; }.tg-top-btn { width:50px;height:48px; }.tg-world { flex-basis:calc(50% - 14px); }.tg-world-art { height:103px;font-size:52px; }.tg-world-name { font-size:16px; }.tg-map-intro h2 { font-size:25px; }.tg-total { font-size:15px;padding:8px; }.tg-example { flex:0 0 calc(50% - 12px); }.tg-answer { padding:5px;border-radius:17px; min-height:100px; }.tg-scenery { height:94px; }.tg-digital { font-size:30px; }.tg-digital .tg-period { font-size:18px; }.tg-option-label { font-size:14px; }.tg-analog { width:93px;height:93px; }.tg-analog span.num { font-size:11px; }.tg-cal .tg-cal-head { font-size:12px; }.tg-cal .tg-cal-day { font-size:35px; }.tg-prompt { font-size:22px; } }
 @media (max-height:620px) and (orientation:landscape) { .tg-content { padding-top:10px; }.tg-top { padding:8px 15px; }.tg-top-btn { height:45px; }.tg-world-art { height:85px; font-size:48px; }.tg-map-intro { margin-bottom:9px; }.tg-world-name { margin-top:5px; }.tg-prompt { font-size:22px; margin-bottom:6px; }.tg-cue { margin-bottom:9px; min-height:65px; }.tg-cue .tg-scenery { height:85px; }.tg-cue .tg-analog { width:100px;height:100px; }.tg-big-icon { font-size:55px; }.tg-progress { margin-bottom:7px; }.tg-answer { min-height:105px; }.tg-scenery { height:94px; }.tg-feedback { margin-top:7px; min-height:35px; font-size:19px; }.tg-action { margin-top:9px;min-height:50px; }.tg-result-art { margin-top:2vh; font-size:75px; } }
 @media (prefers-reduced-motion:no-preference) { .tg-world,.tg-answer,.tg-action { transition:transform .12s,background .14s; }.tg-world:active,.tg-answer:active,.tg-action:active { transform:translateY(3px); } }
-/* Music screen — a local library wrapped around Spotify's official embed. */
+/* Music screen — a local library wrapped around Spotify's official embed.
+   Keep the Spotify iframe outside the translate3d track: older Safari may
+   measure/render a hidden or transformed cross-origin iframe incorrectly. */
+#pageMusic { position:absolute; top:0; left:300%; width:100%; height:100%; transition:left .34s cubic-bezier(.22,.75,.22,1); }
+#pageMusic.dragging { transition:none; }
+@media (prefers-reduced-motion:reduce) { #pageMusic { transition:none; } }
 .music-inner { max-width:1240px; }
 .music-header { align-items:center; margin-right:62px; }
 .music-title-line { display:flex; align-items:center; }
@@ -547,7 +552,7 @@ body.standalone .fullscreen-hint { display: none; }
 .music-player-type { font-size:12px; font-weight:650; color:#a9c5b5; margin-top:4px; }
 .music-player-actions { display:flex; align-items:center; margin-left:10px; }
 .music-player-actions .music-link { margin-left:8px; }
-.music-embed { width:100%; min-height:352px; position:relative; border-radius:15px; overflow:hidden; background:#14222c; }
+.music-embed { width:100%; min-height:352px; position:relative; border-radius:15px; background:#14222c; }
 .music-embed iframe { display:block; width:100%; height:352px; border:0; border-radius:15px; background:#14222c; }
 .music-embed.inactive iframe { display:none; }
 .music-placeholder { height:352px; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; }
@@ -664,6 +669,7 @@ body.standalone .fullscreen-hint { display: none; }
             </div>
           </div>
         </section>
+      </div>
         <section class="page" id="pageMusic" aria-label="Música" aria-hidden="true">
           <div class="page-inner music-inner">
             <header class="page-header music-header">
@@ -689,12 +695,11 @@ body.standalone .fullscreen-hint { display: none; }
                   <button class="music-keep" type="button" id="musicKeepButton" aria-pressed="false"><span class="music-toggle" aria-hidden="true"></span>Mantener pantalla de música</button>
                   <button class="music-button" type="button" id="musicReloadButton">↻ Recargar reproductor</button>
                 </div>
-                <p class="music-help">La reproducción depende de Spotify y del navegador. Si solo se escuchan fragmentos, usa «Abrir Spotify». No es necesario instalar otra app para guardar favoritos en Home.</p>
+                <p class="music-help">La reproducción depende de Spotify y del navegador. Si no aparecen los controles, <a id="musicTestEmbed" href="https://open.spotify.com/embed/playlist/37i9dQZF1DXasneILDRM7B" target="_blank" rel="noopener noreferrer">probar el reproductor solo ↗</a>. Si solo se escuchan fragmentos, usa «Abrir Spotify».</p>
               </section>
             </div>
           </div>
         </section>
-      </div>
     </main>
     <nav class="dock" aria-label="Navegación">
       <div class="dock-arrows"><button type="button" class="arrow" id="prevPage" aria-label="Pantalla anterior">‹</button><button type="button" class="arrow" id="nextPage" aria-label="Pantalla siguiente">›</button></div>
@@ -2378,7 +2383,8 @@ body.standalone .fullscreen-hint { display: none; }
 
     var track = document.getElementById("track");
     var viewport = document.getElementById("viewport");
-    var panels = track.querySelectorAll(".page");
+    var panels = viewport.querySelectorAll(".page");
+    var musicPage = document.getElementById("pageMusic");
     var tabs = document.querySelectorAll(".nav-tab");
     var prevPage = document.getElementById("prevPage");
     var nextPage = document.getElementById("nextPage");
@@ -2387,6 +2393,8 @@ body.standalone .fullscreen-hint { display: none; }
       if (nextIndex !== pageIndex) noteInteraction();
       pageIndex = nextIndex;
       track.classList.remove("dragging");
+      musicPage.classList.remove("dragging");
+      musicPage.style.left = ((3-pageIndex)*100) + "%";
       track.style.webkitTransform = "translate3d(" + (-pageIndex * 100) + "%,0,0)";
       track.style.transform = track.style.webkitTransform;
       for (var i = 0; i < tabs.length; i++) {
@@ -2403,6 +2411,7 @@ body.standalone .fullscreen-hint { display: none; }
       document.body.classList.toggle("home-view", pageIndex === 0);
       if (pageIndex === 2) renderFamilyPreview();
       if (pageIndex === 3) musicEnter();
+      else musicCancelPending();
     }
     prevPage.addEventListener("click", function() { goToPage(pageIndex - 1); });
     nextPage.addEventListener("click", function() { goToPage(pageIndex + 1); });
@@ -2451,8 +2460,10 @@ body.standalone .fullscreen-hint { display: none; }
       if (drag.direction !== "horizontal") return;
       if (e.cancelable) e.preventDefault();
       track.classList.add("dragging");
+      musicPage.classList.add("dragging");
       var offset = drag.dx;
       if ((pageIndex === 0 && offset > 0) || (pageIndex === panels.length - 1 && offset < 0)) offset *= .2;
+      musicPage.style.left = ((3-pageIndex)*viewport.clientWidth+offset)+"px";
       track.style.webkitTransform = "translate3d(" + (-pageIndex * viewport.clientWidth + offset) + "px,0,0)";
       track.style.transform = track.style.webkitTransform;
     }, { passive: false });
@@ -2971,7 +2982,7 @@ body.standalone .fullscreen-hint { display: none; }
       var selected=saved&&typeof saved.selected==="string"&&seen[saved.selected]?saved.selected:(items.length?musicKey(items[0]):"");
       return {items:items,selected:selected,keepScreen:!!(saved&&saved.keepScreen===true)};
     }
-    var musicPrefs=musicReadPrefs(),musicLoadedKey="",musicStopped=false;
+    var musicPrefs=musicReadPrefs(),musicLoadedKey="",musicStopped=false,musicPending=null;
     function musicSavePrefs() {
       try{localStorage.setItem(musicStorageKey,JSON.stringify(musicPrefs));return true;}catch(e){return false;}
     }
@@ -2986,28 +2997,38 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById("musicCurrentName").textContent=item?item.name:"Reproductor";
       document.getElementById("musicCurrentType").textContent=item?musicTypeNames[item.type]+" · Spotify":"";
       current.setAttribute("href",item?musicUrl(item):"https://open.spotify.com/");
+      document.getElementById("musicTestEmbed").setAttribute("href",item?"https://open.spotify.com/embed/"+item.type+"/"+item.id:"https://open.spotify.com/");
       document.getElementById("musicEmbed").classList.toggle("inactive",!active);
       document.getElementById("musicStopButton").disabled=!active;
       document.getElementById("musicReloadButton").disabled=!item;
       document.getElementById("musicLoadButton").disabled=!item;
       document.getElementById("musicLoadButton").style.display=item?"":"none";
-      document.getElementById("musicPlaceholderText").textContent=item?"Reproductor detenido.":"Añade un enlace de Spotify a tus favoritos.";
+      document.getElementById("musicPlaceholderText").textContent=item?(musicPending!==null?"Preparando el reproductor…":"Reproductor detenido."):"Añade un enlace de Spotify a tus favoritos.";
       document.getElementById("musicKeepButton").setAttribute("aria-pressed",musicPrefs.keepScreen?"true":"false");
       frame.tabIndex=pageIndex===3&&active?0:-1;
     }
+    function musicCancelPending() {
+      if(musicPending!==null){clearTimeout(musicPending);musicPending=null;}
+    }
     function musicLoad(force) {
+      musicCancelPending();
       var item=musicSelected();
       if(!item){musicSyncControls();return;}
       var key=musicKey(item);
       musicStopped=false;
       if(force||musicLoadedKey!==key){
-        // Keep this iframe mounted even when Home returns to its clock.
-        document.getElementById("musicFrame").setAttribute("src",musicEmbedUrl(item));
+        // Reveal and measure the iframe before setting its source, so Spotify
+        // does not initially see a display:none frame with zero dimensions.
         musicLoadedKey=key;
+        musicSyncControls();
+        var frame=document.getElementById("musicFrame");
+        var laidOutWidth=frame.offsetWidth;
+        frame.setAttribute("src",musicEmbedUrl(item));
       }
       musicSyncControls();
     }
     function musicStop() {
+      musicCancelPending();
       if(musicLoadedKey)document.getElementById("musicFrame").setAttribute("src","about:blank");
       musicLoadedKey="";musicStopped=true;
       musicSyncControls();
@@ -3038,7 +3059,13 @@ body.standalone .fullscreen-hint { display: none; }
       musicSyncControls();
     }
     function musicEnter() {
-      if(!musicLoadedKey&&!musicStopped&&musicSelected())musicLoad(false);
+      // The first embed is opened only after the music page has settled.
+      if(!musicLoadedKey&&!musicStopped&&musicSelected()&&musicPending===null){
+        musicPending=setTimeout(function(){
+          musicPending=null;
+          if(pageIndex===3&&!musicLoadedKey&&!musicStopped)musicLoad(false);
+        },420);
+      }
       musicSyncControls();
     }
     function musicOpenAdd() {

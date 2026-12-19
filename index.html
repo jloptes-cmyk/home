@@ -508,6 +508,80 @@ body.standalone .fullscreen-hint { display: none; }
 @media (max-width:680px) { .tg-content { padding:13px 10px 18px; }.tg-top { padding:9px 12px; }.tg-top-title { font-size:18px; }.tg-top-btn { width:50px;height:48px; }.tg-world { flex-basis:calc(50% - 14px); }.tg-world-art { height:103px;font-size:52px; }.tg-world-name { font-size:16px; }.tg-map-intro h2 { font-size:25px; }.tg-total { font-size:15px;padding:8px; }.tg-example { flex:0 0 calc(50% - 12px); }.tg-answer { padding:5px;border-radius:17px; min-height:100px; }.tg-scenery { height:94px; }.tg-digital { font-size:30px; }.tg-digital .tg-period { font-size:18px; }.tg-option-label { font-size:14px; }.tg-analog { width:93px;height:93px; }.tg-analog span.num { font-size:11px; }.tg-cal .tg-cal-head { font-size:12px; }.tg-cal .tg-cal-day { font-size:35px; }.tg-prompt { font-size:22px; } }
 @media (max-height:620px) and (orientation:landscape) { .tg-content { padding-top:10px; }.tg-top { padding:8px 15px; }.tg-top-btn { height:45px; }.tg-world-art { height:85px; font-size:48px; }.tg-map-intro { margin-bottom:9px; }.tg-world-name { margin-top:5px; }.tg-prompt { font-size:22px; margin-bottom:6px; }.tg-cue { margin-bottom:9px; min-height:65px; }.tg-cue .tg-scenery { height:85px; }.tg-cue .tg-analog { width:100px;height:100px; }.tg-big-icon { font-size:55px; }.tg-progress { margin-bottom:7px; }.tg-answer { min-height:105px; }.tg-scenery { height:94px; }.tg-feedback { margin-top:7px; min-height:35px; font-size:19px; }.tg-action { margin-top:9px;min-height:50px; }.tg-result-art { margin-top:2vh; font-size:75px; } }
 @media (prefers-reduced-motion:no-preference) { .tg-world,.tg-answer,.tg-action { transition:transform .12s,background .14s; }.tg-world:active,.tg-answer:active,.tg-action:active { transform:translateY(3px); } }
+/* Music screen — a local library wrapped around Spotify's official embed. */
+.music-inner { max-width:1240px; }
+.music-header { align-items:center; margin-right:62px; }
+.music-title-line { display:flex; align-items:center; }
+.music-brand { margin:0 0 0 14px; padding:6px 11px; border-radius:20px; background:rgba(62,202,130,.13); color:#a0e5b7; font-size:14px; font-weight:700; letter-spacing:.01em; }
+.music-header-links { display:flex; align-items:center; }
+.music-link { text-decoration:none; color:#d8e9e2; font-size:15px; font-weight:650; white-space:nowrap; padding:10px 13px; border-radius:11px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.055); text-align:center; }
+.music-link:focus,.music-button:focus,.music-select:focus,.music-remove:focus { outline:2px solid #9de2b5; outline-offset:3px; }
+.music-link:hover,.music-button:hover { background:rgba(255,255,255,.14); }
+.music-link.external { margin-left:9px; }
+.music-layout { display:flex; align-items:flex-start; margin:0 -8px; }
+.music-library,.music-main { margin:0 8px; border:1px solid rgba(255,255,255,.14); background:rgba(5,14,21,.29); border-radius:22px; padding:18px; min-width:0; }
+.music-library { flex:0 0 calc(32% - 16px); }
+.music-main { flex:1 1 0; }
+.music-library-head,.music-player-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; }
+.music-library-head h2,.music-player-head h2 { font-size:20px; font-weight:650; letter-spacing:-.02em; }
+.music-button { border:1px solid rgba(194,222,210,.25); background:rgba(255,255,255,.08); border-radius:10px; padding:9px 12px; color:#e4ede8; font-size:14px; font-weight:600; white-space:nowrap; }
+.music-button.accent { background:#bce5cc; border-color:#bce5cc; color:#13372a; }
+.music-button.accent:hover { background:#d0f0db; }
+.music-library-item { display:flex; align-items:center; border-radius:13px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); margin:7px 0; overflow:hidden; }
+.music-library-item.selected { background:rgba(89,163,126,.19); border-color:#83c9a0; }
+.music-select { display:flex; flex:1 1 0; min-width:0; border:0; padding:8px; text-align:left; background:transparent; align-items:center; color:#f0f3f5; }
+.music-select:focus { outline-offset:-3px; }
+.music-tile { flex:0 0 45px; width:45px; height:45px; margin-right:10px; border-radius:10px; color:#fff; display:flex; justify-content:center; align-items:center; font-size:22px; background:linear-gradient(145deg,#305867,#648878); }
+.music-tile.punk { background:linear-gradient(145deg,#a84f53,#6e3c69); }
+.music-tile.nineties { background:linear-gradient(145deg,#4d70a4,#31536e); }
+.music-tile.classic { background:linear-gradient(145deg,#a06940,#7c4c58); }
+.music-name { flex:1 1 0; min-width:0; }
+.music-name strong { display:block; font-size:15px; line-height:1.28; overflow-wrap:break-word; }
+.music-name small { color:#b8c5c6; font-size:12px; display:block; margin-top:3px; }
+.music-remove { flex:0 0 37px; width:37px; height:43px; background:transparent; border:0; color:#aebdc1; font-size:22px; border-radius:9px; margin:2px 3px 2px 0; }
+.music-remove:active { background:rgba(255,255,255,.13); }
+.music-empty-list { color:#c0cccd; font-size:14px; padding:12px 0; line-height:1.5; }
+.music-player-head { align-items:flex-start; }
+.music-player-head h2 { font-size:24px; overflow-wrap:break-word; }
+.music-player-head > div:first-child { flex:1 1 auto; min-width:0; }
+.music-player-type { font-size:12px; font-weight:650; color:#a9c5b5; margin-top:4px; }
+.music-player-actions { display:flex; align-items:center; margin-left:10px; }
+.music-player-actions .music-link { margin-left:8px; }
+.music-embed { width:100%; min-height:352px; position:relative; border-radius:15px; overflow:hidden; background:#14222c; }
+.music-embed iframe { display:block; width:100%; height:352px; border:0; border-radius:15px; background:#14222c; }
+.music-embed.inactive iframe { display:none; }
+.music-placeholder { height:352px; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; }
+.music-embed.inactive .music-placeholder { display:flex; }
+.music-placeholder-art { width:76px; height:76px; border-radius:50%; margin-bottom:16px; display:flex; align-items:center; justify-content:center; font-size:34px; background:radial-gradient(circle,#305949 0 18%,#203a35 19% 34%,#29443e 35% 36%,#203a35 37% 56%,#29443e 57% 59%,#203a35 60%); color:#bce5cc; }
+.music-placeholder p { color:#c1d0cc; font-size:15px; margin:0 0 13px; }
+.music-bottom { display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+.music-keep { display:flex; align-items:center; border:0; background:transparent; padding:5px 0; text-align:left; color:#dce7e3; font-size:13px; }
+.music-toggle { margin-right:8px; border-radius:13px; width:40px; height:23px; flex:0 0 40px; background:#46585e; padding:3px; display:flex; align-items:center; }
+.music-toggle:after { content:""; width:17px; height:17px; border-radius:50%; background:#eef4f1; }
+.music-keep[aria-pressed="true"] .music-toggle { background:#437f61; justify-content:flex-end; }
+.music-help { font-size:12px; line-height:1.45; color:#bdc9ca; margin-top:11px; }
+.music-help a { color:#bce5cc; }
+.music-legacy { display:none; border-radius:11px; background:rgba(228,184,105,.12); border:1px solid rgba(228,184,105,.27); color:#edd6ac; padding:10px 12px; font-size:13px; margin:0 0 14px; line-height:1.4; }
+.music-legacy.show { display:block; }
+.music-form-error { color:#f3c1b6; min-height:18px; margin-top:8px; font-size:13px; line-height:1.45; }
+@media (max-width:780px) {
+  .music-header { align-items:flex-start; flex-direction:column; margin-right:45px; }
+  .music-header-links { margin-top:12px; }
+  .music-layout { flex-direction:column; margin:0; }
+  .music-library,.music-main { width:100%; flex:none; margin:0 0 12px; padding:15px; }
+  .music-library { order:1; }.music-main { order:0; }
+  .music-player-head h2 { font-size:21px; }
+  .music-link,.music-button { font-size:13px; padding:9px 10px; }
+}
+@media (max-width:460px) {
+  .music-player-head { flex-wrap:wrap; }.music-player-actions { margin:9px 0 0; }
+  .music-bottom { align-items:flex-start; flex-direction:column; }.music-bottom .music-button { margin-top:8px; }
+  .music-main { padding:8px; }.music-player-head,.music-bottom,.music-help { margin-left:6px; margin-right:6px; }
+  .dock { padding-left:7px; padding-right:7px; }.dock-arrows { width:64px; flex:0 0 64px; }.dock-time { width:44px; }.nav-tab { min-width:46px; padding-left:5px; padding-right:5px; font-size:11px; }
+}
+@media (max-height:660px) and (orientation:landscape) { .music-inner { padding-top:18px; }.music-header { margin-bottom:15px; }.music-library,.music-main { padding:14px; }.music-help { margin-top:7px; }.music-player-head { margin-bottom:9px; } }
+#musicAddForm { display:flex; flex-direction:column; min-height:0; }
+#musicAddForm .modal-content { flex:1 1 auto; }
 </style>
 </head>
 <body>
@@ -590,6 +664,36 @@ body.standalone .fullscreen-hint { display: none; }
             </div>
           </div>
         </section>
+        <section class="page" id="pageMusic" aria-label="Música" aria-hidden="true">
+          <div class="page-inner music-inner">
+            <header class="page-header music-header">
+              <div><div class="music-title-line"><h1 class="page-title">Música</h1><span class="music-brand">Spotify</span></div><p class="page-subtitle">Tus favoritos, siempre a mano.</p></div>
+              <div class="music-header-links"><a class="music-link" href="https://open.spotify.com/search" target="_blank" rel="noopener noreferrer">Buscar en Spotify ↗</a><a class="music-link external" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Abrir Spotify ↗</a></div>
+            </header>
+            <div class="music-legacy" id="musicLegacyNotice">Este iPad utiliza una versión de iOS anterior a la admitida por Spotify Web. El reproductor puede no cargar o limitarse a fragmentos.</div>
+            <div class="music-layout">
+              <section class="music-library" aria-label="Favoritos de música">
+                <div class="music-library-head"><h2>Mis favoritos</h2><button class="music-button accent" id="musicAddButton" type="button">＋ Añadir</button></div>
+                <div id="musicLibraryList"></div>
+              </section>
+              <section class="music-main" aria-label="Reproductor Spotify">
+                <div class="music-player-head">
+                  <div><h2 id="musicCurrentName">Reproductor</h2><p class="music-player-type" id="musicCurrentType"></p></div>
+                  <div class="music-player-actions"><button type="button" class="music-button" id="musicStopButton">■ Detener</button><a class="music-link" id="musicOpenCurrent" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Abrir ↗</a></div>
+                </div>
+                <div class="music-embed inactive" id="musicEmbed">
+                  <iframe id="musicFrame" title="Reproductor oficial de Spotify" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen tabindex="-1"></iframe>
+                  <div class="music-placeholder"><div class="music-placeholder-art" aria-hidden="true">♪</div><p id="musicPlaceholderText">Elige un favorito para escuchar.</p><button class="music-button accent" type="button" id="musicLoadButton">▶ Cargar reproductor</button></div>
+                </div>
+                <div class="music-bottom">
+                  <button class="music-keep" type="button" id="musicKeepButton" aria-pressed="false"><span class="music-toggle" aria-hidden="true"></span>Mantener pantalla de música</button>
+                  <button class="music-button" type="button" id="musicReloadButton">↻ Recargar reproductor</button>
+                </div>
+                <p class="music-help">La reproducción depende de Spotify y del navegador. Si solo se escuchan fragmentos, usa «Abrir Spotify». No es necesario instalar otra app para guardar favoritos en Home.</p>
+              </section>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
     <nav class="dock" aria-label="Navegación">
@@ -598,12 +702,27 @@ body.standalone .fullscreen-hint { display: none; }
         <button type="button" class="nav-tab active" data-page="0" aria-current="page"><span class="nav-dot"></span>Inicio</button>
         <button type="button" class="nav-tab" data-page="1"><span class="nav-dot"></span>Iris</button>
         <button type="button" class="nav-tab" data-page="2"><span class="nav-dot"></span>En casa</button>
+        <button type="button" class="nav-tab" data-page="3"><span class="nav-dot"></span>Música</button>
       </div>
       <span class="dock-time home" id="dockTime" aria-hidden="true"></span>
     </nav>
   </div>
   <div class="celebration" id="celebration" aria-live="polite"></div>
 
+  <div class="modal" id="musicAddModal" role="dialog" aria-modal="true" aria-label="Añadir favorito de Spotify">
+    <div class="modal-card" style="width:590px">
+      <div class="modal-header"><h2 class="modal-title">Añadir a mis favoritos</h2></div>
+      <form id="musicAddForm">
+        <div class="modal-content">
+          <div class="setting-row"><label for="musicUrlInput">Enlace de Spotify</label><div><input id="musicUrlInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…"><p class="hint">En Spotify, pulsa Compartir → Copiar enlace. Admite listas, canciones, álbumes, artistas y pódcast.</p></div></div>
+          <div class="setting-row"><label for="musicNameInput">Nombre (opcional)</label><div><input id="musicNameInput" type="text" maxlength="70" placeholder="Mi lista de rock"></div></div>
+          <div class="music-form-error" id="musicFormError" role="status"></div>
+          <p class="hint">Solo se guarda el enlace y su nombre en este iPad. No se modifica tu cuenta de Spotify.</p>
+        </div>
+        <div class="modal-footer"><button class="close" type="button" data-close="musicAddModal">Cancelar</button><button class="primary" type="submit">Guardar favorito</button></div>
+      </form>
+    </div>
+  </div>
   <div class="modal" id="dailyModal">
     <div class="modal-card">
       <div class="modal-header"><h2 class="modal-title" id="dailyModalTitle">Hoy en casa</h2></div>
@@ -2228,6 +2347,7 @@ body.standalone .fullscreen-hint { display: none; }
       if (timerDialog.classList.contains("open") && timerState.keepVisible !== false && timerState.end > now) return;
 
       var open = document.querySelectorAll(".modal.open");
+      if (pageIndex === 3 && musicPrefs.keepScreen && !open.length) return;
       if (pageIndex === 0 && !open.length) return;
       var settings = document.getElementById("settingsModal");
       // Don't discard edits the user hasn't saved.
@@ -2274,7 +2394,7 @@ body.standalone .fullscreen-hint { display: none; }
         if (i === pageIndex) tabs[i].setAttribute("aria-current", "page");
         else tabs[i].removeAttribute("aria-current");
         panels[i].setAttribute("aria-hidden", i === pageIndex ? "false" : "true");
-        var controls = panels[i].querySelectorAll("button, a, input, select");
+        var controls = panels[i].querySelectorAll("button, a, input, select, iframe");
         for (var j = 0; j < controls.length; j++) controls[j].tabIndex = i === pageIndex ? 0 : -1;
       }
       prevPage.disabled = pageIndex === 0;
@@ -2282,6 +2402,7 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById("dockTime").classList.toggle("home", pageIndex === 0);
       document.body.classList.toggle("home-view", pageIndex === 0);
       if (pageIndex === 2) renderFamilyPreview();
+      if (pageIndex === 3) musicEnter();
     }
     prevPage.addEventListener("click", function() { goToPage(pageIndex - 1); });
     nextPage.addEventListener("click", function() { goToPage(pageIndex + 1); });
@@ -2311,6 +2432,7 @@ body.standalone .fullscreen-hint { display: none; }
     document.getElementById("openSettingsButton").addEventListener("click", openSettings);
     document.addEventListener("keydown", function(e) {
       if (document.querySelector(".modal.open")) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key === "ArrowRight") { e.preventDefault(); goToPage(pageIndex + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); goToPage(pageIndex - 1); }
     });
@@ -2815,6 +2937,143 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById("tgSettingsNotice").textContent="Progreso reiniciado.";
     });
     tgUpdateLaunch();
+
+    // Spotify uses its own official iframe. Home never handles credentials or audio streams.
+    var musicStorageKey="home-spotify-v1";
+    var musicDefaultItems=[
+      {type:"playlist",id:"37i9dQZF1DXasneILDRM7B",name:"Pure Pop Punk",art:"punk"},
+      {type:"playlist",id:"37i9dQZF1DX1rVvRgjX59F",name:"90s Rock Anthems",art:"nineties"},
+      {type:"playlist",id:"37i9dQZF1DWXRqgorJj26U",name:"Rock Classics",art:"classic"}
+    ];
+    var musicTypeNames={playlist:"Lista",album:"Álbum",track:"Canción",artist:"Artista",show:"Pódcast",episode:"Episodio"};
+    function musicParseLink(text) {
+      // Only accept Spotify content IDs; never put arbitrary user-provided HTML or URLs in the iframe.
+      var str=String(text||"").trim(), m;
+      m=str.match(/^spotify:(playlist|album|track|artist|show|episode):([A-Za-z0-9]{22})$/);
+      if(!m)m=str.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-zA-Z-]+\/)?(?:embed\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]{22})(?:\/?(?:[?#][^\s]*)?)$/);
+      return m?{type:m[1],id:m[2]}:null;
+    }
+    function musicKey(item) { return item.type+":"+item.id; }
+    function musicReadPrefs() {
+      var saved=null;
+      try{saved=JSON.parse(localStorage.getItem(musicStorageKey)||"null");}catch(e){}
+      var source=saved&&Array.isArray(saved.items)?saved.items:musicDefaultItems, items=[], seen={};
+      for(var i=0;i<source.length&&items.length<40;i++){
+        var row=source[i];
+        if(!row||typeof row!=="object")continue;
+        var valid=musicParseLink("spotify:"+row.type+":"+row.id);
+        if(!valid||seen[musicKey(valid)])continue;
+        seen[musicKey(valid)]=true;
+        valid.name=typeof row.name==="string"&&row.name.trim()?row.name.trim().slice(0,70):musicTypeNames[valid.type];
+        valid.art=["punk","nineties","classic"].indexOf(row.art)>=0?row.art:"";
+        items.push(valid);
+      }
+      var selected=saved&&typeof saved.selected==="string"&&seen[saved.selected]?saved.selected:(items.length?musicKey(items[0]):"");
+      return {items:items,selected:selected,keepScreen:!!(saved&&saved.keepScreen===true)};
+    }
+    var musicPrefs=musicReadPrefs(),musicLoadedKey="",musicStopped=false;
+    function musicSavePrefs() {
+      try{localStorage.setItem(musicStorageKey,JSON.stringify(musicPrefs));return true;}catch(e){return false;}
+    }
+    function musicSelected() {
+      for(var i=0;i<musicPrefs.items.length;i++)if(musicKey(musicPrefs.items[i])===musicPrefs.selected)return musicPrefs.items[i];
+      return null;
+    }
+    function musicUrl(item) { return "https://open.spotify.com/"+item.type+"/"+item.id; }
+    function musicEmbedUrl(item) { return "https://open.spotify.com/embed/"+item.type+"/"+item.id+"?theme=0"; }
+    function musicSyncControls() {
+      var item=musicSelected(), active=!!musicLoadedKey, frame=document.getElementById("musicFrame"), current=document.getElementById("musicOpenCurrent");
+      document.getElementById("musicCurrentName").textContent=item?item.name:"Reproductor";
+      document.getElementById("musicCurrentType").textContent=item?musicTypeNames[item.type]+" · Spotify":"";
+      current.setAttribute("href",item?musicUrl(item):"https://open.spotify.com/");
+      document.getElementById("musicEmbed").classList.toggle("inactive",!active);
+      document.getElementById("musicStopButton").disabled=!active;
+      document.getElementById("musicReloadButton").disabled=!item;
+      document.getElementById("musicLoadButton").disabled=!item;
+      document.getElementById("musicLoadButton").style.display=item?"":"none";
+      document.getElementById("musicPlaceholderText").textContent=item?"Reproductor detenido.":"Añade un enlace de Spotify a tus favoritos.";
+      document.getElementById("musicKeepButton").setAttribute("aria-pressed",musicPrefs.keepScreen?"true":"false");
+      frame.tabIndex=pageIndex===3&&active?0:-1;
+    }
+    function musicLoad(force) {
+      var item=musicSelected();
+      if(!item){musicSyncControls();return;}
+      var key=musicKey(item);
+      musicStopped=false;
+      if(force||musicLoadedKey!==key){
+        // Keep this iframe mounted even when Home returns to its clock.
+        document.getElementById("musicFrame").setAttribute("src",musicEmbedUrl(item));
+        musicLoadedKey=key;
+      }
+      musicSyncControls();
+    }
+    function musicStop() {
+      if(musicLoadedKey)document.getElementById("musicFrame").setAttribute("src","about:blank");
+      musicLoadedKey="";musicStopped=true;
+      musicSyncControls();
+    }
+    function musicRenderLibrary() {
+      var list=document.getElementById("musicLibraryList");list.innerHTML="";
+      if(!musicPrefs.items.length){
+        var empty=document.createElement("p");empty.className="music-empty-list";empty.textContent="Todavía no hay favoritos. Añade cualquier enlace de Spotify.";list.appendChild(empty);
+      }
+      for(var i=0;i<musicPrefs.items.length;i++)(function(item){
+        var key=musicKey(item), selected=key===musicPrefs.selected;
+        var row=document.createElement("div");row.className="music-library-item"+(selected?" selected":"");
+        var button=document.createElement("button");button.type="button";button.className="music-select";button.tabIndex=pageIndex===3?0:-1;
+        button.setAttribute("aria-pressed",selected?"true":"false");button.setAttribute("aria-label","Cargar "+item.name);
+        button.innerHTML='<span class="music-tile '+item.art+'" aria-hidden="true">'+(item.type==="track"?"♫":item.type==="show"||item.type==="episode"?"◉":"♪")+'</span><span class="music-name"><strong>'+escapeHtml(item.name)+'</strong><small>'+musicTypeNames[item.type]+'</small></span>';
+        button.addEventListener("click",function(){musicPrefs.selected=key;musicSavePrefs();musicLoad(false);musicRenderLibrary();});
+        var remove=document.createElement("button");remove.type="button";remove.className="music-remove";remove.tabIndex=pageIndex===3?0:-1;remove.textContent="×";
+        remove.setAttribute("aria-label","Quitar "+item.name+" de Home");remove.setAttribute("title","Quitar de Home");
+        remove.addEventListener("click",function(){
+          if(!window.confirm("¿Quitar este favorito de Home? No se borrará de Spotify."))return;
+          var wasSelected=musicPrefs.selected===key;
+          for(var n=musicPrefs.items.length-1;n>=0;n--)if(musicKey(musicPrefs.items[n])===key)musicPrefs.items.splice(n,1);
+          if(wasSelected){musicPrefs.selected=musicPrefs.items.length?musicKey(musicPrefs.items[0]):"";musicStop();}
+          musicSavePrefs();musicRenderLibrary();musicSyncControls();
+        });
+        row.appendChild(button);row.appendChild(remove);list.appendChild(row);
+      })(musicPrefs.items[i]);
+      musicSyncControls();
+    }
+    function musicEnter() {
+      if(!musicLoadedKey&&!musicStopped&&musicSelected())musicLoad(false);
+      musicSyncControls();
+    }
+    function musicOpenAdd() {
+      document.getElementById("musicUrlInput").value="";document.getElementById("musicNameInput").value="";
+      document.getElementById("musicFormError").textContent="";
+      document.getElementById("musicAddModal").classList.add("open");noteInteraction();
+    }
+    function musicAdd(event) {
+      event.preventDefault();
+      var input=document.getElementById("musicUrlInput"), message=document.getElementById("musicFormError");
+      var item=musicParseLink(input.value);
+      if(!item){message.textContent="Introduce un enlace completo de open.spotify.com o un URI de Spotify válido. Los enlaces cortos deben abrirse primero en Spotify.";return;}
+      var name=document.getElementById("musicNameInput").value.trim().slice(0,70);
+      var key=musicKey(item), existing=null;
+      for(var i=0;i<musicPrefs.items.length;i++)if(musicKey(musicPrefs.items[i])===key){existing=musicPrefs.items[i];break;}
+      if(existing){if(name)existing.name=name;}
+      else {
+        if(musicPrefs.items.length>=40){message.textContent="Has guardado 40 favoritos. Quita alguno para añadir otro.";return;}
+        item.name=name||musicTypeNames[item.type]+" "+(musicPrefs.items.length+1);item.art="";musicPrefs.items.push(item);
+      }
+      musicPrefs.selected=key;
+      var persisted=musicSavePrefs();
+      musicLoad(false);musicRenderLibrary();closeModal("musicAddModal");
+      if(!persisted)document.getElementById("musicLegacyNotice").textContent="No se ha podido guardar el favorito en este navegador. Estará disponible hasta recargar.";
+      if(!persisted)document.getElementById("musicLegacyNotice").classList.add("show");
+    }
+    document.getElementById("musicAddButton").addEventListener("click",musicOpenAdd);
+    document.getElementById("musicAddForm").addEventListener("submit",musicAdd);
+    document.getElementById("musicLoadButton").addEventListener("click",function(){musicLoad(false);});
+    document.getElementById("musicStopButton").addEventListener("click",musicStop);
+    document.getElementById("musicReloadButton").addEventListener("click",function(){musicLoad(true);});
+    document.getElementById("musicKeepButton").addEventListener("click",function(){musicPrefs.keepScreen=!musicPrefs.keepScreen;musicSavePrefs();musicSyncControls();noteInteraction();});
+    var legacyIos=String(window.navigator.userAgent||"").match(/(?:CPU(?: iPhone)? OS|iPhone OS) (\d+)[_\d]*/);
+    if(legacyIos&&Number(legacyIos[1])<15)document.getElementById("musicLegacyNotice").classList.add("show");
+    musicRenderLibrary();
 
     goToPage(0);
     setSavedBackendUrl(getSavedBackendUrl() || FIXED_CONFIG.backendUrl);

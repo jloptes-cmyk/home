@@ -397,6 +397,100 @@ body.standalone .fullscreen-hint { display: none; }
 @media (prefers-reduced-motion: reduce) { .flip-old-top, .flip-new-bottom { -webkit-animation: none !important; animation: none !important; } .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
 @media (min-width: 701px) { .home-card + .home-card { margin-top: 0; } }
 
+/* El mundo del tiempo: local, touch-first, no external assets, Safari 12. */
+.time-game-launch { display:flex; align-items:center; width:100%; padding:11px 15px; margin:0 0 12px; border:1px solid #7d9de2; border-radius:16px; background:linear-gradient(115deg,#314a8b,#263752 85%); color:#fff; text-align:left; }
+.time-game-launch .launch-art { font-size:37px; margin-right:12px; }
+.time-game-launch strong { display:block; font-size:20px; }
+.time-game-launch small { display:block; color:#d5e0ff; font-size:13px; margin-top:3px; }
+.time-game-launch .launch-play { margin-left:auto; background:#fff; color:#314a8b; border-radius:50%; font-size:22px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; padding-left:3px; }
+#timeGameModal { padding:0; background:#e9f4f4; color:#243b58; z-index:65; }
+.tg-shell { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; background:radial-gradient(ellipse at 50% 0%,#fff9e8 0%,#edf6f5 50%,#dcebf8 100%); }
+.tg-top { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 22px; background:rgba(255,255,255,.82); border-bottom:1px solid #d5e3e7; }
+.tg-top-title { text-align:center; font-size:22px; font-weight:800; letter-spacing:-.03em; }
+.tg-top-btn { border:1px solid #d5e1e9; border-radius:19px; background:white; color:#28476a; width:58px; height:52px; font-size:26px; font-weight:800; flex-shrink:0; box-shadow:0 3px 0 #d9e3ed; }
+.tg-top-btn:focus,.tg-world:focus,.tg-answer:focus,.tg-action:focus,.tg-example:focus { outline:3px solid #447bd9; outline-offset:3px; }
+.tg-content { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; padding:20px 24px 24px; }
+.tg-map { max-width:1100px; margin:auto; }
+.tg-map-intro { display:flex; justify-content:space-between; align-items:center; margin:0 5px 16px; }
+.tg-map-intro h2 { font-size:30px; letter-spacing:-.045em; }
+.tg-map-intro p { font-size:15px; margin-top:4px; color:#526a80; }
+.tg-total { background:#fff; white-space:nowrap; padding:10px 15px; border-radius:18px; font-size:20px; font-weight:800; color:#805b1a; }
+.tg-worlds { display:flex; flex-wrap:wrap; margin:-7px; }
+.tg-world { flex:0 0 calc(33.333% - 14px); margin:7px; overflow:hidden; position:relative; border:2px solid #fff; border-radius:23px; background:#fff; padding:0 0 12px; color:#243b58; text-align:center; box-shadow:0 5px 0 #c6d9e4,0 7px 18px rgba(32,64,100,.10); }
+.tg-world.locked { background:#e9edf0; color:#647284; box-shadow:0 4px 0 #cad4db; }
+.tg-world.locked .tg-world-art { opacity:.42; -webkit-filter:grayscale(.7); filter:grayscale(.7); }
+.tg-world-art { height:128px; display:flex; align-items:center; justify-content:center; font-size:66px; position:relative; }
+.tg-world-name { font-weight:750; font-size:19px; margin:9px 5px 5px; }
+.tg-world-status { position:absolute; top:9px; right:10px; height:40px; min-width:40px; padding:0 8px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; color:#1e4b85; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.tg-stars { font-size:24px; letter-spacing:2px; color:#e4a626; line-height:1.3; }
+.tg-stars .empty { color:#bfcbd3; }
+.tg-world-count { font-size:13px; color:#647284; margin-top:2px; font-weight:700; }
+.tg-panel { max-width:1100px; margin:0 auto; text-align:center; }
+.tg-listen-note { color:#536b80; font-size:15px; margin:0 auto 10px; }
+.tg-prompt { max-width:860px; color:#243b58; font-size:27px; font-size:clamp(20px,3vw,30px); font-weight:800; margin:0 auto 12px; line-height:1.15; }
+.tg-examples,.tg-options { display:flex; flex-wrap:wrap; justify-content:center; margin:-6px; align-items:stretch; }
+.tg-example,.tg-answer { margin:6px; flex:1 1 0; min-width:0; padding:9px; background:#fff; border:3px solid #fff; border-radius:24px; box-shadow:0 5px 0 #c9dbe5,0 5px 14px rgba(32,64,100,.11); color:#233b58; font-weight:800; text-align:center; position:relative; }
+.tg-example { max-width:260px; }
+.tg-answer { min-height:140px; max-width:310px; }
+.tg-answer.correct:after { content:"✓"; position:absolute; top:-8px; right:-8px; background:#248d60; color:white; border:3px solid white; border-radius:50%; width:37px; height:37px; line-height:31px; font-size:23px; }
+.tg-answer.correct { border-color:#24a06c; background:#e0fae9; box-shadow:0 5px 0 #88cdaa; }
+.tg-answer.wrong { border-color:#e4ae65; background:#fff2db; box-shadow:0 5px 0 #e4c291; }
+.tg-answer:disabled { opacity:1; }
+.tg-answer.muted { opacity:.62; }
+.tg-option-label { display:block; font-size:18px; margin-top:7px; line-height:1.15; }
+.tg-speaker-mark { color:#48658a; font-size:23px; display:block; margin-top:5px; }
+.tg-action { display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:24px; background:#337951; color:#fff; box-shadow:0 5px 0 #245d3d; font-size:30px; font-weight:800; min-width:115px; min-height:64px; padding:10px 25px; margin:15px 6px 6px; }
+.tg-action.secondary { background:#4d6fa5; box-shadow:0 5px 0 #365486; }
+.tg-action:disabled { display:none; }
+.tg-progress { display:flex; align-items:center; justify-content:center; margin:0 0 13px; }
+.tg-dot { flex:0 0 32px; width:32px; height:32px; margin:0 5px; border-radius:50%; border:2px solid #b2c9d7; background:#fff; color:#8299ab; font-size:19px; line-height:28px; font-weight:800; }
+.tg-dot.current { border-color:#6292ca; background:#6292ca; color:white; }
+.tg-dot.done { border-color:#79c49d; background:#e1f8e9; color:#24794c; }
+.tg-cue { display:flex; justify-content:center; align-items:center; margin:0 auto 16px; min-height:82px; }
+.tg-cue .tg-scenery { width:210px; height:112px; }
+.tg-cue .tg-digital { width:230px; }
+.tg-cue .tg-analog { width:128px;height:128px; }
+.tg-big-icon { font-size:78px; line-height:1.05; }
+.tg-scenery { height:116px; position:relative; overflow:hidden; border-radius:15px; background:linear-gradient(#8fd4f6,#ffe0af); }
+.tg-scenery .tg-hill { height:43%; position:absolute; bottom:-16%; left:-20%; width:90%; border-radius:50%; background:#70b893; transform:rotate(8deg); }
+.tg-scenery .tg-hill.second { left:40%; bottom:-23%; background:#57a483; transform:rotate(-10deg); }
+.tg-scenery .tg-orb { position:absolute; border-radius:50%; width:36px; height:36px; background:#ffdf72; box-shadow:0 0 20px #ffe0a2; top:42%; left:23%; }
+.tg-scenery.noon { background:linear-gradient(#5dbde9,#d4f3fc); }
+.tg-scenery.noon .tg-orb { left:44%; top:8%; }
+.tg-scenery.afternoon { background:linear-gradient(#9c98dc,#ffab75 80%); }
+.tg-scenery.afternoon .tg-orb { left:65%; top:47%; background:#ffc476; }
+.tg-scenery.night { background:linear-gradient(#142a62,#6476a8); }
+.tg-scenery.night .tg-orb { left:65%; top:9%; background:#fff1b7; box-shadow:0 0 13px #fae7ac; }
+.tg-scenery.night .tg-orb:after { content:""; position:absolute; width:32px; height:32px; border-radius:50%; background:#2b3e76; left:10px; top:-7px; }
+.tg-scenery.night .tg-hill { background:#42658d; }
+.tg-scenery.night .tg-hill.second { background:#314b72; }
+.tg-scenery.night:after { content:"✦  ·  ✧"; position:absolute; color:#fff5be; top:8px; left:15%; font-size:20px; }
+.tg-scene-icon { position:absolute; z-index:2; left:0; right:0; bottom:9px; font-size:45px; line-height:1.1; text-align:center; }
+.tg-digital { background:#162b48; border-radius:17px; padding:16px 5px; font-size:46px; font-weight:750; letter-spacing:-.055em; line-height:1.15; color:#f8fdff; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:inset 0 0 0 3px #344d6f; }
+.tg-digital .tg-hour { color:#ffdd95; }.tg-digital .tg-minute { color:#a0e3ff; }
+.tg-digital .tg-period { display:block; color:#fff; font-size:23px; letter-spacing:.06em; margin-top:4px; }
+.tg-cal { background:#fff; overflow:hidden; border:2px solid #aac2d5; border-radius:14px; color:#244566; max-width:170px; min-width:0; margin:auto; }
+.tg-cal .tg-cal-head { display:block; padding:6px; background:#5b83b6; color:white; font-size:15px; font-weight:800; }
+.tg-cal.today { border-color:#35885d; }.tg-cal.today .tg-cal-head { background:#35885d; }
+.tg-cal .tg-cal-day { display:block; font-size:43px; font-weight:800; line-height:1.1; padding:7px 4px 2px; }
+.tg-cal .tg-cal-icon { display:block; font-size:35px; padding:2px 0 6px; }
+.tg-timeline { display:flex; align-items:center; justify-content:center; max-width:560px; width:100%; }
+.tg-timeline .tg-cal { flex:1 1 0; margin:0 3px; }.tg-timeline .tg-cal .tg-cal-day { font-size:31px; }.tg-timeline .tg-cal .tg-cal-icon { font-size:31px; }
+.tg-arrow { font-size:24px; color:#718ca3; padding:0 2px; }
+.tg-analog { position:relative; width:124px; height:124px; margin:auto; border:5px solid #5b86b4; border-radius:50%; background:#fff9eb; color:#26496c; }
+.tg-analog span.num { position:absolute; display:block; transform:translate(-50%,-50%); font-size:14px; font-weight:800; }
+.tg-analog .hand { position:absolute; bottom:50%; left:48%; width:4%; height:36%; border-radius:9px; background:#2685b8; transform-origin:50% 100%; }
+.tg-analog .hand.short { left:46.5%; width:7%; height:25%; background:#c78224; }
+.tg-analog .pivot { position:absolute; top:46%; left:46%; width:8%; height:8%; border-radius:50%; background:#213d5c; }
+.tg-feedback { min-height:46px; margin-top:13px; display:flex; align-items:center; justify-content:center; color:#2d5e50; font-size:23px; font-weight:750; }
+.tg-feedback.help { color:#895a23; }
+.tg-result-art { font-size:100px; line-height:1.2; margin-top:6vh; }
+.tg-result-stars { font-size:40px; color:#e6ad24; }
+.tg-settings-row { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #41545c; padding:8px 0; }
+.tg-settings-row label { flex:1; padding:0 8px 0 0; font-size:14px; }.tg-settings-row input { flex:0 0 70px; max-width:70px; }.tg-settings-row small { color:#b8cacf; font-size:12px; display:block; margin-top:3px; }
+@media (max-width:680px) { .tg-content { padding:13px 10px 18px; }.tg-top { padding:9px 12px; }.tg-top-title { font-size:18px; }.tg-top-btn { width:50px;height:48px; }.tg-world { flex-basis:calc(50% - 14px); }.tg-world-art { height:103px;font-size:52px; }.tg-world-name { font-size:16px; }.tg-map-intro h2 { font-size:25px; }.tg-total { font-size:15px;padding:8px; }.tg-example { flex:0 0 calc(50% - 12px); }.tg-answer { padding:5px;border-radius:17px; min-height:100px; }.tg-scenery { height:94px; }.tg-digital { font-size:30px; }.tg-digital .tg-period { font-size:18px; }.tg-option-label { font-size:14px; }.tg-analog { width:93px;height:93px; }.tg-analog span.num { font-size:11px; }.tg-cal .tg-cal-head { font-size:12px; }.tg-cal .tg-cal-day { font-size:35px; }.tg-prompt { font-size:22px; } }
+@media (max-height:620px) and (orientation:landscape) { .tg-content { padding-top:10px; }.tg-top { padding:8px 15px; }.tg-top-btn { height:45px; }.tg-world-art { height:85px; font-size:48px; }.tg-map-intro { margin-bottom:9px; }.tg-world-name { margin-top:5px; }.tg-prompt { font-size:22px; margin-bottom:6px; }.tg-cue { margin-bottom:9px; min-height:65px; }.tg-cue .tg-scenery { height:85px; }.tg-cue .tg-analog { width:100px;height:100px; }.tg-big-icon { font-size:55px; }.tg-progress { margin-bottom:7px; }.tg-answer { min-height:105px; }.tg-scenery { height:94px; }.tg-feedback { margin-top:7px; min-height:35px; font-size:19px; }.tg-action { margin-top:9px;min-height:50px; }.tg-result-art { margin-top:2vh; font-size:75px; } }
+@media (prefers-reduced-motion:no-preference) { .tg-world,.tg-answer,.tg-action { transition:transform .12s,background .14s; }.tg-world:active,.tg-answer:active,.tg-action:active { transform:translateY(3px); } }
 </style>
 </head>
 <body>
@@ -455,6 +549,7 @@ body.standalone .fullscreen-hint { display: none; }
                   <div><h2 class="section-heading">Mis actividades</h2><p class="section-detail">Elige lo que te apetezca y márcalo cuando termines.</p></div>
                   <span class="activity-count" id="activityCount">0 hechas</span>
                 </div>
+                <button type="button" class="time-game-launch" id="openTimeGame" aria-label="Jugar al mundo del tiempo"><span class="launch-art" aria-hidden="true">🕰️</span><span><strong>El mundo del tiempo</strong><small id="tgLaunchProgress">0 ⭐ · Jugar</small></span><span class="launch-play" aria-hidden="true">▶</span></button>
                 <div class="activity-grid" id="activityGrid"></div>
               </section>
             </div>
@@ -565,6 +660,16 @@ body.standalone .fullscreen-hint { display: none; }
     </div>
   </div>
 
+  <div class="modal" id="timeGameModal" role="dialog" aria-modal="true" aria-label="El mundo del tiempo">
+    <div class="tg-shell">
+      <header class="tg-top">
+        <button type="button" class="tg-top-btn" id="tgBack" aria-label="Volver">‹</button>
+        <div class="tg-top-title" id="tgTitle">El mundo del tiempo</div>
+        <button type="button" class="tg-top-btn" id="tgListen" aria-label="Escuchar otra vez">🔊</button>
+      </header>
+      <main class="tg-content" id="tgContent"></main>
+    </div>
+  </div>
   <div class="modal" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header"><h2 class="modal-title">Ajustes</h2></div>
@@ -591,6 +696,18 @@ body.standalone .fullscreen-hint { display: none; }
           <label for="hourlyChimeInput">Campanada horaria</label>
           <div><select id="hourlyChimeInput"><option value="on">Activada · 08:00–22:00</option><option value="off">Desactivada</option></select><p class="hint">Ding-dong a cada hora en punto, incluidas las 22:00. Tras recargar, toca una vez la pantalla para activar el sonido.</p><button class="sound-preview" type="button" id="testHourlySound">♪ Probar campanada</button></div>
         </div>
+        <h3 class="settings-section-title connection">El mundo del tiempo · Iris</h3>
+        <div class="setting-row">
+          <label for="tgRequiredHits">Aciertos por partida</label>
+          <div><select id="tgRequiredHits"><option value="3">3 de 5</option><option value="4">4 de 5</option><option value="5">5 de 5</option></select><p class="hint">Solo cuentan los aciertos al primer intento. Cada partida superada suma una estrella.</p></div>
+        </div>
+        <div id="tgSettingsWorlds"></div>
+        <div class="setting-row" style="margin-top:16px">
+          <label for="tgManualUnlock">Desbloqueo manual</label>
+          <div><select id="tgManualUnlock"><option value="-1">Progresión normal</option><option value="1">Hasta Ayer, hoy y mañana</option><option value="2">Hasta Las horas en punto</option><option value="3">Hasta AM y PM</option><option value="4">Hasta Los minutos</option><option value="5">Todos los mundos</option></select><p class="hint">Permite practicar sin superar los mundos previos. No otorga estrellas.</p></div>
+        </div>
+        <button type="button" class="sound-preview" id="tgResetProgress">Reiniciar progreso de Iris</button>
+        <p class="hint" id="tgSettingsNotice">Los progresos se guardan en este iPad.</p>
         <h3 class="settings-section-title connection">Conexiones</h3>
         <div class="setting-row">
           <label for="backendUrlInput">Backend calendario</label>
@@ -1383,6 +1500,7 @@ body.standalone .fullscreen-hint { display: none; }
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
       if (id === "settingsModal") settingsDirty = false;
+      if (id === "timeGameModal") tgStop();
       if (id === "timerModal") setCustomDurationOpen(false);
     }
 
@@ -2017,6 +2135,7 @@ body.standalone .fullscreen-hint { display: none; }
 
     function openSettings() {
       settingsDirty = false;
+      tgOpenSettings();
       document.getElementById("clockStyleInput").value = displayPrefs.style;
       document.getElementById("clockFormatInput").value = displayPrefs.format;
       document.getElementById("nightModeInput").value = displayPrefs.night ? "auto" : "off";
@@ -2042,6 +2161,7 @@ body.standalone .fullscreen-hint { display: none; }
     });
 
     document.getElementById("saveSettings").addEventListener("click", function() {
+      tgSaveSettings();
       saveDisplayPrefs();
       var backendUrlInput = document.getElementById("backendUrlInput");
       var apiTokenInput = document.getElementById("apiTokenInput");
@@ -2292,6 +2412,350 @@ body.standalone .fullscreen-hint { display: none; }
           previewLine("Cena", (day.cena || []).join(" · ") || "Sin definir");
       }
     }
+
+    // El mundo del tiempo: educational game, independent of the wall-clock format.
+    var tgWorlds = [
+      {name:"Las partes del día", icon:"🌅", color:"#fbe1af", goal:3},
+      {name:"Ayer, hoy y mañana", icon:"🗓️", color:"#d0ebeb", goal:3},
+      {name:"Las horas en punto", icon:"🕐", color:"#d4e4ff", goal:5},
+      {name:"AM y PM", icon:"🌞 🌙", color:"#e4d9fa", goal:5},
+      {name:"Los minutos", icon:"⏳", color:"#f9dbcd", goal:5},
+      {name:"El reloj de agujas", icon:"🕰️", color:"#d5edce", goal:5}
+    ];
+    var tgKey = "home-time-game-v1";
+    function tgInt(x,min,max,fallback) {
+      var n = Number(x);
+      return isFinite(n) && Math.floor(n) === n && n >= min && n <= max ? n : fallback;
+    }
+    function tgRead() {
+      var s = {};
+      try { s = JSON.parse(localStorage.getItem(tgKey) || "{}") || {}; } catch(e) {}
+      var goals=[], wins=[];
+      for(var i=0;i<tgWorlds.length;i++) {
+        goals.push(tgInt(s.goals && s.goals[i],1,20,tgWorlds[i].goal));
+        wins.push(tgInt(s.wins && s.wins[i],0,9999,0));
+      }
+      return {goals:goals,wins:wins,hits:tgInt(s.hits,3,5,4),manual:tgInt(s.manual,-1,5,-1)};
+    }
+    var tgData = tgRead(), tgScreen = "map", tgRound = null, tgWorld = 0, tgLastSpeech = "", tgSpeech = null;
+    var tgContent = document.getElementById("tgContent"), tgTitle = document.getElementById("tgTitle");
+    function tgSave() { try { localStorage.setItem(tgKey,JSON.stringify(tgData)); } catch(e) {} }
+    function tgUnlocked(i) {
+      if(i===0 || i<=tgData.manual) return true;
+      for(var j=0;j<i;j++) if(tgData.wins[j]<tgData.goals[j]) return false;
+      return true;
+    }
+    function tgSpeak(message) {
+      tgLastSpeech=message;
+      try {
+        if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+        var synth=window.speechSynthesis;
+        synth.cancel();
+        var voice=new window.SpeechSynthesisUtterance(message);
+        voice.lang="es-ES";voice.rate=.88;voice.pitch=1.04;
+        try {
+          var voices=synth.getVoices();
+          for(var i=0;i<voices.length;i++) if(voices[i].lang==="es-ES" && voices[i].localService) {voice.voice=voices[i];break;}
+        } catch(e) {}
+        tgSpeech=voice;
+        voice.onend=function(){if(tgSpeech===voice)tgSpeech=null;};
+        voice.onerror=function(){if(tgSpeech===voice)tgSpeech=null;};
+        synth.speak(voice);
+      } catch(e) {}
+    }
+    function tgStop() {
+      if(tgSpeech) {try {window.speechSynthesis.cancel();}catch(e){}}
+      tgSpeech=null;tgLastSpeech="";tgRound=null;
+    }
+    function tgButton(parent,cls,html,label,fn) {
+      var b=document.createElement("button");b.type="button";b.className=cls;b.innerHTML=html;
+      b.setAttribute("aria-label",label);b.addEventListener("click",fn);parent.appendChild(b);return b;
+    }
+    function tgNode(parent,tag,cls,html) {
+      var el=document.createElement(tag);el.className=cls;if(html!==undefined)el.innerHTML=html;parent.appendChild(el);return el;
+    }
+    function tgPanel(screen,title) {
+      tgScreen=screen;tgTitle.textContent=title;tgContent.innerHTML="";tgContent.scrollTop=0;
+      return tgNode(tgContent,"div",screen==="map"?"tg-map":"tg-panel");
+    }
+    function tgStars(n,goal) {
+      var out="", shown=Math.min(goal,5), filled=Math.floor(Math.min(n,goal)*shown/goal);
+      for(var j=0;j<shown;j++)out+=j<filled?"★":'<span class="empty">★</span>';
+      return out;
+    }
+    function tgMap(talk) {
+      tgRound=null;
+      var panel=tgPanel("map","El mundo del tiempo"), total=0;
+      for(var i=0;i<6;i++)total+=Math.min(tgData.wins[i],tgData.goals[i]);
+      tgNode(panel,"div","tg-map-intro",'<div><h2>¡Hola, Iris!</h2><p>Elige tu mundo.</p></div><div class="tg-total">⭐ '+total+'</div>');
+      var grid=tgNode(panel,"div","tg-worlds");
+      for(var j=0;j<6;j++)(function(index) {
+        var w=tgWorlds[index], unlocked=tgUnlocked(index), complete=tgData.wins[index]>=tgData.goals[index];
+        var html='<div class="tg-world-art" style="background:'+w.color+'">'+w.icon+'</div><span class="tg-world-status">'+(complete?"🏆":unlocked?"▶":"🔒")+'</span><div class="tg-world-name">'+w.name+'</div><div class="tg-stars">'+tgStars(tgData.wins[index],tgData.goals[index])+'</div><div class="tg-world-count">'+Math.min(tgData.wins[index],tgData.goals[index])+' / '+tgData.goals[index]+'</div>';
+        tgButton(grid,"tg-world"+(unlocked?"":" locked"),html,w.name+(unlocked?"":" bloqueado"),function(){
+          if(!tgUnlocked(index)){tgSpeak("Este mundo todavía está cerrado. Consigue las estrellas de los mundos anteriores para abrirlo.");return;}
+          tgTeach(index);
+        });
+      })(j);
+      if(talk!==false)tgSpeak("Hola Iris. Bienvenida al mundo del tiempo. Toca una tarjeta con el botón de jugar. Consigue estrellas para abrir nuevos mundos.");
+    }
+    function openTimeGame() {
+      document.getElementById("timeGameModal").classList.add("open");tgMap(true);noteInteraction();
+    }
+    var tgDayNames=["Mañana","Mediodía","Tarde","Noche"],tgScenes=["morning","noon","afternoon","night"],tgDayIcons=["🥣","🍽️","🛝","🛏️"];
+    var tgRelative=["Ayer","Hoy","Mañana"],tgRelativeIcons=["⬅️","📍","➡️"];
+    function tgScene(i,icon) {
+      return '<div class="tg-scenery '+tgScenes[i]+'"><span class="tg-orb"></span><span class="tg-hill"></span><span class="tg-hill second"></span><span class="tg-scene-icon">'+(icon||tgDayIcons[i])+'</span></div>';
+    }
+    function tgDigital(h,m,period) {
+      return '<div class="tg-digital"><span class="tg-hour">'+h+'</span>:<span class="tg-minute">'+pad2(m)+'</span>'+(period?'<span class="tg-period">'+period+'</span>':"")+'</div>';
+    }
+    function tgAnalog(h,m) {
+      var html='<div class="tg-analog">';
+      for(var n=1;n<=12;n++){
+        var a=n*Math.PI/6;
+        html+='<span class="num" style="left:'+(50+38*Math.sin(a))+'%;top:'+(50-38*Math.cos(a))+'%">'+n+'</span>';
+      }
+      html+='<span class="hand short" style="transform:rotate('+((h%12)*30+m*.5)+'deg)"></span><span class="hand" style="transform:rotate('+(m*6)+'deg)"></span><span class="pivot"></span></div>';
+      return html;
+    }
+    function tgCalendar(i,icon,date) {
+      var d=new Date(date?date.getTime():Date.now());d.setDate(d.getDate()+i-1);
+      return '<div class="tg-cal'+(i===1?" today":"")+'"><span class="tg-cal-head">'+tgRelative[i]+'</span><span class="tg-cal-day">'+d.getDate()+'</span><span class="tg-cal-icon">'+(icon||tgRelativeIcons[i])+'</span></div>';
+    }
+    function tgTimeline(icons) {
+      var html='<div class="tg-timeline">',date=new Date();
+      for(var i=0;i<3;i++){if(i)html+='<span class="tg-arrow">›</span>';html+=tgCalendar(i,icons&&icons[i],date);}
+      return html+'</div>';
+    }
+    function tgTimeWords(h,m) {
+      return (h===1?"la una":"las "+h)+(m===0?" en punto":m===30?" y media":m===15?" y cuarto":" y cuarenta y cinco");
+    }
+    function tgExample(html,label,speech){return {html:html,label:label,speech:speech};}
+    function tgMinuteSet() {
+      // Introduce half hours before quarters unless this is the only required round.
+      return tgData.goals[4]>1 && tgData.wins[4]===0 ? [0,30] : [0,15,30,45];
+    }
+    function tgTeach(i) {
+      if(!tgUnlocked(i))return;
+      tgWorld=i;tgRound=null;
+      var panel=tgPanel("teach",tgWorlds[i].name), ex=[], instruction="";
+      if(i===0){
+        instruction="Hay cuatro momentos del día. Por la mañana nos levantamos, al mediodía comemos, por la tarde merendamos y por la noche dormimos. Toca los dibujos para escucharlos. Cuando estés lista, toca el botón verde.";
+        for(var j=0;j<4;j++)ex.push(tgExample(tgScene(j),tgDayNames[j],["Por la mañana sale el sol y desayunamos.","Al mediodía el sol está alto y es hora de comer.","Por la tarde podemos merendar y jugar.","Por la noche podemos ver la luna y vamos a dormir."][j]));
+      } else if(i===1){
+        instruction="Hoy es el día que estamos viviendo. Ayer fue el día anterior. Mañana será el día que viene después de hoy. Toca los calendarios para escucharlos.";
+        for(var k=0;k<3;k++)ex.push(tgExample(tgCalendar(k),tgRelative[k],["Ayer fue antes de hoy.","Hoy es ahora, el día de hoy.","Mañana viene después de hoy."][k]));
+      } else if(i===2){
+        instruction="Este es un reloj digital de doce horas. Los números amarillos nos dicen la hora. Los azules dicen los minutos. Cuando hay dos ceros son las horas en punto. Toca los relojes para escuchar la hora.";
+        [1,3,8,12].forEach(function(h){ex.push(tgExample(tgDigital(h,0),h+":00",(h===1?"Es ":"Son ")+tgTimeWords(h,0)+". El número amarillo es "+h+" y los minutos son cero."));});
+      } else if(i===3){
+        instruction="El reloj de doce horas repite los números cada día. A eme significa antes del mediodía. Pe eme significa desde el mediodía hasta la medianoche. Mira las ocho de la mañana y las ocho de la noche.";
+        ex.push(tgExample(tgScene(0,"🥣")+tgDigital(8,0,"AM"),"AM · Mañana","Ocho A eme. Las ocho de la mañana, antes del mediodía."));
+        ex.push(tgExample(tgScene(3,"🛏️")+tgDigital(8,0,"PM"),"PM · Noche","Ocho Pe eme. Las ocho de la noche, después del mediodía."));
+      } else if(i===4){
+        var minutes=tgMinuteSet();
+        instruction=minutes.length===2?"Los números azules nos dicen los minutos. Cero, cero es en punto. Treinta es y media. Toca los relojes.":"Cero, cero es en punto. Quince es y cuarto. Treinta es y media. Cuarenta y cinco es menos cuarto de la hora siguiente. Toca los relojes.";
+        for(var m=0;m<minutes.length;m++)ex.push(tgExample(tgDigital(4,minutes[m]),["En punto","Y cuarto","Y media","45 minutos"][minutes[m]/15],"Son "+tgTimeWords(4,minutes[m])+"."));
+      } else {
+        instruction="El reloj de agujas tiene una aguja corta amarilla que señala la hora, y otra larga azul que señala los minutos. Si la larga está en el doce, son en punto. Mira cómo marca la misma hora que el reloj digital.";
+        [2,6,9].forEach(function(h){ex.push(tgExample(tgAnalog(h,0)+tgDigital(h,0),h+":00",(h===1?"Es ":"Son ")+tgTimeWords(h,0)+". La aguja corta apunta al "+h+" y la larga apunta al doce."));});
+        if(tgData.wins[5]>0 || tgData.goals[5]===1){
+          instruction+=" Cuando la larga apunta al seis, es y media. La corta queda entre dos números.";
+          ex.push(tgExample(tgAnalog(3,30)+tgDigital(3,30),"3:30","Son las tres y media. La aguja larga apunta al seis; la corta está entre el tres y el cuatro."));
+        }
+      }
+      tgNode(panel,"h2","tg-prompt","¡Vamos a aprender!");
+      var list=tgNode(panel,"div","tg-examples");
+      for(var e=0;e<ex.length;e++)(function(x){
+        tgButton(list,"tg-example",x.html+'<span class="tg-option-label">'+x.label+'</span><span class="tg-speaker-mark">🔊</span>',x.label,function(){tgSpeak(x.speech);});
+      })(ex[e]);
+      tgButton(panel,"tg-action","▶","Empezar partida",function(){tgStart(i);});
+      tgSpeak(instruction);
+    }
+    function tgShuffle(array) {
+      var a=array.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),temp=a[i];a[i]=a[j];a[j]=temp;}return a;
+    }
+    function tgOption(id,html,label){return {id:String(id),html:html,label:label};}
+    function tgQuestion(prompt,cue,opts,correct,explanation,caption) {
+      return {prompt:prompt,cue:cue,options:tgShuffle(opts),correct:String(correct),explanation:explanation,caption:caption||"Escucha y toca la respuesta."};
+    }
+    function tgHourChoices(h,m,analog) {
+      var hs=[h,(h%12)+1,((h+5)%12)+1];
+      return hs.map(function(n){return tgOption(n,analog?tgAnalog(n,m):tgDigital(n,m),tgTimeWords(n,m));});
+    }
+    function tgQuestions(i) {
+      var pool=[], j, h, m, opts, correct, prompt, cue;
+      if(i===0){
+        var events=[
+          [0,"🥣","¿En qué parte del día desayunamos?","Desayunamos por la mañana."],
+          [0,"🌅","¿En qué parte del día sale el sol?","El sol sale por la mañana."],
+          [0,"🪥","Acabas de levantarte de la cama y te lavas los dientes. ¿Qué parte del día es?","Nos levantamos por la mañana."],
+          [1,"🍽️","Es la hora de comer al mediodía. ¿Cómo está el sol? Toca el momento del día.","Al mediodía el sol está alto."],
+          [1,"☀️","El sol está muy alto en el cielo, es hora de comer. ¿Qué momento es?","Es mediodía."],
+          [2,"🍎","Es la hora de merendar después de comer. ¿Qué parte del día es?","Merendamos por la tarde."],
+          [2,"🌇","El sol está bajando antes de la noche. ¿Qué parte del día es?","Es por la tarde."],
+          [3,"🛏️","Es hora de ir a dormir hasta mañana. ¿Qué parte del día es?","Vamos a dormir por la noche."],
+          [3,"🌙","La luna y las estrellas brillan y el cielo está oscuro. ¿Qué momento del día es?","Es de noche."]
+        ];
+        for(j=0;j<events.length;j++){
+          var ev=events[j];
+          opts=tgDayNames.map(function(n,k){return tgOption(k,tgScene(k)+'<span class="tg-option-label">'+n+'</span>',n);});
+          pool.push(tgQuestion(ev[2],'<div class="tg-big-icon">'+ev[1]+'</div>',opts,ev[0],ev[3]));
+        }
+      } else if(i===1){
+        var story=[
+          ["🧩","hicimos un puzle"],["🎨","pintamos"],["🎲","jugamos a un juego de mesa"],["📚","leímos un cuento"],["🎈","jugamos con globos"],["🚲","fuimos en bici"]
+        ];
+        // Three calendar cards show a fictional timeline, not claims about Iris's real schedule.
+        for(j=0;j<9;j++){
+          var three=tgShuffle(story).slice(0,3),target=j%3;
+          opts=tgRelative.map(function(n,k){return tgOption(k,tgCalendar(k),n);});
+          // Name the visual target without needing to read the date or the activity label.
+          var targetNames={"🧩":"el puzle","🎨":"la pintura","🎲":"el juego de mesa","📚":"el cuento","🎈":"los globos","🚲":"la bicicleta"};
+          prompt="Mira los tres días. ¿Cuándo está "+targetNames[three[target][0]]+"? ¿Ayer, hoy o mañana?";
+          cue=tgTimeline(three.map(function(x){return x[0];})); 
+          // The same calendar/date is available in each option; a visual target is repeated above the timeline.
+          cue='<div style="width:100%"><div style="font-size:38px;margin-bottom:5px">'+three[target][0]+'</div>'+cue+'</div>';
+          pool.push(tgQuestion(prompt,cue,opts,target,"El dibujo corresponde a "+tgRelative[target].toLowerCase()+". "+["Ayer es el día anterior a hoy.","Hoy es el día que vivimos ahora.","Mañana es el día siguiente a hoy."][target]));
+        }
+        [["¿Qué día viene antes de hoy?",0],["¿Qué día viene después de hoy?",2],["¿Cuál es el día que estamos viviendo ahora mismo?",1]].forEach(function(pair){
+          var choices=tgRelative.map(function(n,k){return tgOption(k,tgCalendar(k),n);});
+          pool.push(tgQuestion(pair[0],tgTimeline(),choices,pair[1],["Ayer viene antes de hoy.","Hoy es ahora.","Mañana viene después de hoy."][pair[1]]));
+        });
+      } else if(i===2){
+        for(h=1;h<=12;h++){
+          pool.push(tgQuestion("¿Qué reloj marca "+tgTimeWords(h,0)+"?",'<div class="tg-big-icon">🔊</div>',tgHourChoices(h,0,false),h,(h===1?"Es ":"Son ")+tgTimeWords(h,0)+". Los minutos son cero."));
+        }
+      } else if(i===3){
+        var ampm=[[7,"AM","la mañana","🥣"],[8,"AM","la mañana","🌅"],[10,"AM","la mañana","🧩"],[2,"PM","la tarde","🍽️"],[4,"PM","la tarde","🍎"],[8,"PM","la noche","🛏️"],[9,"PM","la noche","🌙"],[11,"AM","la mañana","☀️"]];
+        for(j=0;j<ampm.length;j++){
+          var p=ampm[j];h=p[0];correct=p[1];
+          var amHint=tgData.wins[3]<2 ? '<span class="tg-option-label">🌅</span>' : "";
+          var pmHint=tgData.wins[3]<2 ? '<span class="tg-option-label">🌇 🌙</span>' : "";
+          opts=[tgOption("AM",tgDigital(h,0,"AM")+amHint,"A eme"),tgOption("PM",tgDigital(h,0,"PM")+pmHint,"Pe eme")];
+          pool.push(tgQuestion("Busca "+tgTimeWords(h,0).replace(" en punto","")+" de "+p[2]+". ¿A eme o pe eme?",tgScene(correct==="AM"?0:(p[2]==="la noche"?3:2),p[3]),opts,correct,(h===1?"Es ":"Son ")+tgTimeWords(h,0).replace(" en punto","")+" de "+p[2]+". "+(correct==="AM"?"A eme, antes del mediodía.":"Pe eme, después del mediodía.")));
+        }
+      } else if(i===4){
+        var minuteSet=tgMinuteSet();
+        for(h=1;h<=12;h++){
+          m=minuteSet[(h-1)%minuteSet.length];
+          opts=minuteSet.map(function(n){return tgOption(n,tgDigital(h,n),tgTimeWords(h,n));});
+          pool.push(tgQuestion("¿Qué reloj dice "+tgTimeWords(h,m)+"?",'<div class="tg-big-icon">⏳</div>',opts,m,(h===1?"Es ":"Son ")+tgTimeWords(h,m)+". Los minutos son "+m+"."));
+        }
+      } else {
+        for(h=1;h<=12;h++){
+          var useDigital=h%2===0, minute=(tgData.wins[5]>0||tgData.goals[5]===1)&&h%3===0?30:0;
+          pool.push(tgQuestion(useDigital?"¿Qué reloj de agujas marca la misma hora?":"¿Qué reloj digital marca la misma hora?",useDigital?tgDigital(h,minute):tgAnalog(h,minute),tgHourChoices(h,minute,useDigital),h,(h===1?"Es ":"Son ")+tgTimeWords(h,minute)+(minute===0?". La aguja corta apunta al "+h+" y la larga al doce.":". La aguja larga apunta al seis, y la corta está entre el "+h+" y el "+(h%12+1)+".")));
+        }
+      }
+      // Each round revisits the major concepts, not five random repetitions of one.
+      var groups={}, selected=[], rest=[];
+      for(var n=0;n<pool.length;n++) {
+        var key=pool[n].correct;
+        if(!groups[key])groups[key]=[];
+        groups[key].push(pool[n]);
+      }
+      var keys=tgShuffle(Object.keys(groups));
+      for(var k=0;k<keys.length;k++){
+        var g=tgShuffle(groups[keys[k]]);
+        if(selected.length<5)selected.push(g.shift());
+        rest=rest.concat(g);
+      }
+      return tgShuffle(selected.concat(tgShuffle(rest).slice(0,5-selected.length)));
+    }
+    function tgStart(i) {
+      if(!tgUnlocked(i))return;
+      tgWorld=i;tgRound={questions:tgQuestions(i),index:0,hits:0,answered:false,finished:false,required:tgData.hits};tgRenderQuestion();
+    }
+    function tgRenderQuestion() {
+      var round=tgRound,q=round.questions[round.index];
+      round.answered=false;
+      var panel=tgPanel("quiz",tgWorlds[tgWorld].name);
+      var progress=tgNode(panel,"div","tg-progress");
+      for(var j=0;j<round.questions.length;j++)tgNode(progress,"span","tg-dot"+(j===round.index?" current":j<round.index?" done":""),j<round.index?"✓":String(j+1));
+      tgNode(panel,"h2","tg-prompt",escapeHtml(q.prompt));
+      tgNode(panel,"div","tg-cue",q.cue);
+      var options=tgNode(panel,"div","tg-options"),buttons=[];
+      var feedback=tgNode(panel,"div","tg-feedback","");
+      feedback.setAttribute("role","status");
+      var next=tgButton(panel,"tg-action","➜","Siguiente pregunta",function(){
+        if(!round.answered||round.finished||tgRound!==round)return;
+        round.index++;
+        if(round.index>=round.questions.length)tgFinish();else tgRenderQuestion();
+      });
+      next.disabled=true;
+      for(var k=0;k<q.options.length;k++)(function(opt){
+        var button=tgButton(options,"tg-answer",opt.html,opt.label,function(){
+          if(round.answered||tgRound!==round)return;
+          round.answered=true;
+          var good=opt.id===q.correct;
+          if(good)round.hits++;
+          for(var n=0;n<buttons.length;n++){
+            buttons[n].disabled=true;
+            if(q.options[n].id===q.correct)buttons[n].classList.add("correct");
+            else if(q.options[n].id===opt.id)buttons[n].classList.add("wrong");
+            else buttons[n].classList.add("muted");
+          }
+          feedback.className="tg-feedback"+(good?"":" help");
+          feedback.textContent=good?"🌟 ¡Muy bien!":"💡 ¡Mira la respuesta verde!";
+          next.disabled=false;
+          tgSpeak((good?"¡Muy bien! ":"Vamos a aprenderlo. ")+q.explanation+" Toca la flecha para continuar.");
+        });
+        buttons.push(button);
+      })(q.options[k]);
+      // Keep options above the feedback even though buttons are bound after the next control.
+      tgSpeak(q.prompt);
+    }
+    function tgFinish() {
+      var round=tgRound;
+      if(!round||round.finished)return;round.finished=true;
+      var passed=round.hits>=round.required, before=tgWorld<5&&tgUnlocked(tgWorld+1);
+      if(passed){tgData.wins[tgWorld]=Math.min(9999,tgData.wins[tgWorld]+1);tgSave();tgUpdateLaunch();}
+      var unlocked=tgWorld<5&&!before&&tgUnlocked(tgWorld+1);
+      var complete=true;for(var i=0;i<6;i++)if(tgData.wins[i]<tgData.goals[i])complete=false;
+      var panel=tgPanel("result",tgWorlds[tgWorld].name);
+      tgNode(panel,"div","tg-result-art",complete?"🏆":unlocked?"🎁":passed?"🌟":"💪");
+      tgNode(panel,"h2","tg-prompt",complete?"¡Campeona del tiempo!":unlocked?"¡Nuevo mundo abierto!":passed?"¡Has ganado una estrella!":"¡Sigue practicando!");
+      tgNode(panel,"div","tg-result-stars",tgStars(tgData.wins[tgWorld],tgData.goals[tgWorld]));
+      tgNode(panel,"p","tg-listen-note",Math.min(tgData.wins[tgWorld],tgData.goals[tgWorld])+" / "+tgData.goals[tgWorld]+" estrellas");
+      tgButton(panel,"tg-action secondary","↻","Jugar otra vez",function(){tgTeach(tgWorld);});
+      if(unlocked)tgButton(panel,"tg-action","▶","Jugar al siguiente mundo",function(){tgTeach(tgWorld+1);});
+      tgButton(panel,"tg-action secondary","🏠","Volver a los mundos",function(){tgMap(true);});
+      tgSpeak(complete?"¡Felicidades, Iris! Has superado todos los mundos del tiempo.":unlocked?"¡Fantástico, Iris! Has ganado una estrella y has abierto un mundo nuevo.":passed?"¡Muy bien, Iris! Has ganado una estrella. Te quedan "+Math.max(0,tgData.goals[tgWorld]-tgData.wins[tgWorld])+" para completar este mundo.":"¡Buen trabajo practicando, Iris! Vamos a intentarlo otra vez. Tus estrellas siguen guardadas.");
+    }
+    function tgUpdateLaunch() {
+      var total=0;for(var i=0;i<6;i++)total+=Math.min(tgData.wins[i],tgData.goals[i]);
+      document.getElementById("tgLaunchProgress").textContent=total+" ⭐ · Jugar";
+    }
+    function tgOpenSettings() {
+      document.getElementById("tgRequiredHits").value=String(tgData.hits);
+      document.getElementById("tgManualUnlock").value=String(tgData.manual);
+      document.getElementById("tgSettingsNotice").textContent="Los progresos se guardan en este iPad.";
+      var list=document.getElementById("tgSettingsWorlds");list.innerHTML="";
+      for(var i=0;i<6;i++){
+        var row=tgNode(list,"div","setting-row tg-settings-row");
+        var label=tgNode(row,"label","",tgWorlds[i].icon+" "+tgWorlds[i].name+'<small>'+tgData.wins[i]+' partidas superadas · '+(tgUnlocked(i)?"Disponible":"Bloqueado")+'</small>');
+        label.setAttribute("for","tgGoal"+i);
+        var input=tgNode(row,"input","");
+        input.id="tgGoal"+i;input.setAttribute("id","tgGoal"+i);input.type="number";input.setAttribute("type","number");input.setAttribute("min","1");input.setAttribute("max","20");input.value=String(tgData.goals[i]);input.setAttribute("aria-label","Partidas necesarias: "+tgWorlds[i].name);
+      }
+    }
+    function tgSaveSettings() {
+      tgData.hits=tgInt(document.getElementById("tgRequiredHits").value,3,5,4);
+      tgData.manual=tgInt(document.getElementById("tgManualUnlock").value,-1,5,-1);
+      for(var i=0;i<6;i++)tgData.goals[i]=tgInt(document.getElementById("tgGoal"+i).value,1,20,tgData.goals[i]);
+      tgSave();tgUpdateLaunch();
+    }
+    document.getElementById("openTimeGame").addEventListener("click",openTimeGame);
+    document.getElementById("tgListen").addEventListener("click",function(){if(tgLastSpeech)tgSpeak(tgLastSpeech);});
+    document.getElementById("tgBack").addEventListener("click",function(){if(tgScreen==="map")closeModal("timeGameModal");else tgMap(true);});
+    document.getElementById("tgResetProgress").addEventListener("click",function(){
+      if(!window.confirm("¿Borrar todas las estrellas de Iris y volver a bloquear los mundos?"))return;
+      tgData.wins=[0,0,0,0,0,0];tgData.manual=-1;tgSave();tgUpdateLaunch();tgOpenSettings();
+      document.getElementById("tgSettingsNotice").textContent="Progreso reiniciado.";
+    });
+    tgUpdateLaunch();
 
     goToPage(0);
     setSavedBackendUrl(getSavedBackendUrl() || FIXED_CONFIG.backendUrl);

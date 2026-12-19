@@ -411,6 +411,22 @@ body.standalone .fullscreen-hint { display: none; }
 .tg-top-btn:focus,.tg-world:focus,.tg-answer:focus,.tg-action:focus,.tg-example:focus { outline:3px solid #447bd9; outline-offset:3px; }
 .tg-content { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; padding:20px 24px 24px; }
 .tg-map { max-width:1100px; margin:auto; }
+/* Touch PIN gate: no browser keyboard or saved authorization required. */
+.tg-pin { max-width:350px; margin:0 auto; padding:6px 12px 14px; text-align:center; }
+.tg-pin-icon { font-size:42px; line-height:1.15; margin-bottom:8px; }
+.tg-pin h2 { font-size:26px; font-weight:800; letter-spacing:-.03em; margin:0 0 7px; }
+.tg-pin p { font-size:16px; color:#526a80; margin:0; }
+.tg-pin-dots { display:flex; justify-content:center; margin:21px 0 13px; }
+.tg-pin-dot { width:21px; height:21px; border:2px solid #7f9ab6; background:#fff; border-radius:50%; margin:0 9px; }
+.tg-pin-dot.filled { border-color:#365b91; background:#365b91; }
+.tg-pin-grid { display:flex; flex-wrap:wrap; justify-content:center; margin:0 -5px; }
+.tg-pin-key,.tg-pin-spacer { flex:0 0 calc(33.333% - 10px); margin:5px; min-height:59px; }
+.tg-pin-key { border:1px solid #d5e1e9; border-radius:16px; background:#fff; color:#28476a; box-shadow:0 3px 0 #c5d8e6; font-size:28px; font-weight:750; }
+.tg-pin-key:active { background:#d5e5f7; -webkit-transform:translateY(2px); transform:translateY(2px); }
+.tg-pin-key:focus { outline:3px solid #447bd9; outline-offset:2px; }
+.tg-pin-key.erase { font-size:23px; background:#e5edf6; }
+.tg-pin-error { min-height:24px; color:#a03535; font-size:15px; font-weight:700; margin:7px 0 0; }
+@media (max-height:560px) { .tg-pin { padding-top:0; }.tg-pin-icon { font-size:29px; margin-bottom:3px; }.tg-pin h2 { font-size:22px; }.tg-pin-dots { margin:9px 0 5px; }.tg-pin-key,.tg-pin-spacer { min-height:43px; margin-top:3px; margin-bottom:3px; }.tg-pin-key {font-size:23px;} }
 .tg-map-intro { display:flex; justify-content:space-between; align-items:center; margin:0 5px 16px; }
 .tg-map-intro h2 { font-size:30px; letter-spacing:-.045em; }
 .tg-map-intro p { font-size:15px; margin-top:4px; color:#526a80; }
@@ -2440,6 +2456,8 @@ body.standalone .fullscreen-hint { display: none; }
     }
     var tgData = tgRead(), tgScreen = "map", tgRound = null, tgWorld = 0, tgLastSpeech = "", tgSpeech = null;
     var tgContent = document.getElementById("tgContent"), tgTitle = document.getElementById("tgTitle");
+    // This is a local parental gate, not server-side authentication.
+    var tgPinCode = "9876", tgPinGranted = false, tgPinDigits = "", tgPinDots = [], tgPinError = null;
     function tgSave() { try { localStorage.setItem(tgKey,JSON.stringify(tgData)); } catch(e) {} }
     function tgUnlocked(i) {
       if(i===0 || i<=tgData.manual) return true;
@@ -2466,7 +2484,7 @@ body.standalone .fullscreen-hint { display: none; }
     }
     function tgStop() {
       if(tgSpeech) {try {window.speechSynthesis.cancel();}catch(e){}}
-      tgSpeech=null;tgLastSpeech="";tgRound=null;
+      tgSpeech=null;tgLastSpeech="";tgRound=null;tgPinGranted=false;tgPinDigits="";tgPinDots=[];tgPinError=null;
     }
     function tgButton(parent,cls,html,label,fn) {
       var b=document.createElement("button");b.type="button";b.className=cls;b.innerHTML=html;
@@ -2477,6 +2495,7 @@ body.standalone .fullscreen-hint { display: none; }
     }
     function tgPanel(screen,title) {
       tgScreen=screen;tgTitle.textContent=title;tgContent.innerHTML="";tgContent.scrollTop=0;
+      var listen=document.getElementById("tgListen");listen.style.visibility=screen==="pin"?"hidden":"visible";listen.disabled=screen==="pin";
       return tgNode(tgContent,"div",screen==="map"?"tg-map":"tg-panel");
     }
     function tgStars(n,goal) {
@@ -2485,6 +2504,7 @@ body.standalone .fullscreen-hint { display: none; }
       return out;
     }
     function tgMap(talk) {
+      if(!tgPinGranted){tgShowPin();return;}
       tgRound=null;
       var panel=tgPanel("map","El mundo del tiempo"), total=0;
       for(var i=0;i<6;i++)total+=Math.min(tgData.wins[i],tgData.goals[i]);
@@ -2500,8 +2520,39 @@ body.standalone .fullscreen-hint { display: none; }
       })(j);
       if(talk!==false)tgSpeak("Hola Iris. Bienvenida al mundo del tiempo. Toca una tarjeta con el botón de jugar. Consigue estrellas para abrir nuevos mundos.");
     }
+    function tgPinUpdate() {
+      for(var i=0;i<tgPinDots.length;i++)tgPinDots[i].classList.toggle("filled",i<tgPinDigits.length);
+    }
+    function tgPinPress(key) {
+      if(tgScreen!=="pin" || tgPinGranted || !document.getElementById("timeGameModal").classList.contains("open"))return;
+      noteInteraction();
+      if(tgPinError)tgPinError.textContent="";
+      if(key==="erase"){tgPinDigits=tgPinDigits.slice(0,-1);tgPinUpdate();return;}
+      if(!/^[0-9]$/.test(key)||tgPinDigits.length>=4)return;
+      tgPinDigits+=key;tgPinUpdate();
+      if(tgPinDigits.length===4){
+        var correct=tgPinDigits===tgPinCode;tgPinDigits="";
+        if(correct){tgPinGranted=true;tgPinDots=[];tgPinError=null;tgMap(true);}
+        else {tgPinUpdate();if(tgPinError)tgPinError.textContent="PIN incorrecto. Inténtalo otra vez.";}
+      }
+    }
+    function tgShowPin() {
+      tgPinDigits="";tgPinDots=[];
+      var panel=tgPanel("pin","El mundo del tiempo"),box=tgNode(panel,"div","tg-pin");
+      tgNode(box,"div","tg-pin-icon","🔒");
+      tgNode(box,"h2","","Introduce el PIN");
+      tgNode(box,"p","","Pide ayuda a un adulto para jugar.");
+      var dots=tgNode(box,"div","tg-pin-dots");dots.setAttribute("aria-label","Código de cuatro cifras");
+      for(var i=0;i<4;i++)tgPinDots.push(tgNode(dots,"span","tg-pin-dot"));
+      var grid=tgNode(box,"div","tg-pin-grid");
+      for(var n=1;n<=9;n++)(function(d){tgButton(grid,"tg-pin-key",String(d),String(d),function(){tgPinPress(String(d));});})(n);
+      tgNode(grid,"span","tg-pin-spacer");
+      tgButton(grid,"tg-pin-key","0","0",function(){tgPinPress("0");});
+      tgButton(grid,"tg-pin-key erase","⌫","Borrar último número",function(){tgPinPress("erase");});
+      tgPinError=tgNode(box,"div","tg-pin-error");tgPinError.setAttribute("role","status");
+    }
     function openTimeGame() {
-      document.getElementById("timeGameModal").classList.add("open");tgMap(true);noteInteraction();
+      tgStop();document.getElementById("timeGameModal").classList.add("open");tgShowPin();noteInteraction();
     }
     var tgDayNames=["Mañana","Mediodía","Tarde","Noche"],tgScenes=["morning","noon","afternoon","night"],tgDayIcons=["🥣","🍽️","⚽","🛏️"];
     var tgRelative=["Ayer","Hoy","Mañana"],tgRelativeIcons=["⬅️","📍","➡️"];
@@ -2538,7 +2589,7 @@ body.standalone .fullscreen-hint { display: none; }
       return tgData.goals[4]>1 && tgData.wins[4]===0 ? [0,30] : [0,15,30,45];
     }
     function tgTeach(i) {
-      if(!tgUnlocked(i))return;
+      if(!tgPinGranted || !tgUnlocked(i))return;
       tgWorld=i;tgRound=null;
       var panel=tgPanel("teach",tgWorlds[i].name), ex=[], instruction="";
       if(i===0){
@@ -2666,7 +2717,7 @@ body.standalone .fullscreen-hint { display: none; }
       return tgShuffle(selected.concat(tgShuffle(rest).slice(0,5-selected.length)));
     }
     function tgStart(i) {
-      if(!tgUnlocked(i))return;
+      if(!tgPinGranted || !tgUnlocked(i))return;
       tgWorld=i;tgRound={questions:tgQuestions(i),index:0,hits:0,answered:false,finished:false,required:tgData.hits};tgRenderQuestion();
     }
     function tgRenderQuestion() {
@@ -2751,7 +2802,13 @@ body.standalone .fullscreen-hint { display: none; }
     }
     document.getElementById("openTimeGame").addEventListener("click",openTimeGame);
     document.getElementById("tgListen").addEventListener("click",function(){if(tgLastSpeech)tgSpeak(tgLastSpeech);});
-    document.getElementById("tgBack").addEventListener("click",function(){if(tgScreen==="map")closeModal("timeGameModal");else tgMap(true);});
+    document.getElementById("tgBack").addEventListener("click",function(){if(tgScreen==="map"||tgScreen==="pin")closeModal("timeGameModal");else tgMap(true);});
+    document.addEventListener("keydown",function(e){
+      if(tgScreen!=="pin"||!document.getElementById("timeGameModal").classList.contains("open")||e.repeat)return;
+      if(/^[0-9]$/.test(e.key)){e.preventDefault();tgPinPress(e.key);}
+      else if(e.key==="Backspace"||e.key==="Delete"){e.preventDefault();tgPinPress("erase");}
+      else if(e.key==="Escape"){e.preventDefault();closeModal("timeGameModal");}
+    });
     document.getElementById("tgResetProgress").addEventListener("click",function(){
       if(!window.confirm("¿Borrar todas las estrellas de Iris y volver a bloquear los mundos?"))return;
       tgData.wins=[0,0,0,0,0,0];tgData.manual=-1;tgSave();tgUpdateLaunch();tgOpenSettings();

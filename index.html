@@ -231,6 +231,20 @@ body.night-mode.home-view.night-awake .dock { opacity: 1; pointer-events: auto; 
 .timer-presets { display: flex; width: 100%; max-width: 550px; justify-content: center; flex-wrap: wrap; margin: -4px; }
 .timer-preset { border-radius: 9px; border: 1px solid #536a71; background: #253941; padding: 10px 11px; margin: 4px; font-size: 14px; font-weight: 600; min-width: 55px; flex: 0 0 calc(25% - 8px); }
 .timer-preset.selected { border-color: #b6d7c6; color: #cde8d9; background: #315746; }
+.timer-custom-toggle { flex: 0 0 auto; margin: 10px 0 0; padding: 8px 14px; border: 1px solid #536a71; background: #253941; border-radius: 9px; color: #e2eceb; font-size: 13px; font-weight: 600; }
+.timer-custom-toggle.selected { border-color: #b6d7c6; color: #cde8d9; background: #315746; }
+.timer-custom-form { display: none; flex: 0 0 auto; width: 100%; max-width: 440px; margin: 10px 0 0; }
+.timer-custom-form.open { display: block; }
+.timer-custom-row { display: flex; align-items: flex-end; justify-content: center; }
+.timer-custom-field { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; margin: 0 4px; max-width: 78px; }
+.timer-custom-field label { font-size: 12px; color: #bdcdd0; margin-bottom: 5px; text-align: center; }
+.timer-custom-field input { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 5px; border: 1px solid #536a71; background: #192d34; border-radius: 8px; color: #e9f1f0; font: inherit; font-size: 17px; text-align: center; }
+.timer-custom-apply { border: 1px solid #b6d7c6; border-radius: 9px; background: #315746; color: #e6f4ed; padding: 10px 13px; font-size: 14px; font-weight: 650; margin-left: 6px; white-space: nowrap; }
+.timer-custom-error { margin: 7px 4px 0; text-align: center; font-size: 12px; color: #ffb4a7; }
+.timer-custom-error:empty { display: none; }
+.timer-ring.timer-long .timer-countdown { font-size: 39px; }
+@media (max-height: 700px) { .timer-ring.timer-long .timer-countdown { font-size: 31px; } }
+@media (max-height: 560px) and (orientation: landscape) { .timer-ring.timer-long .timer-countdown { font-size: 24px; } .timer-custom-toggle { margin-top: 6px; padding: 6px 12px; } }
 .timer-actions { display: flex; justify-content: center; margin: 16px 0 0; }
 .timer-actions button { min-width: 115px; padding: 12px 18px !important; }
 .timer-actions button + button { margin-left: 9px; }
@@ -534,6 +548,16 @@ body.standalone .fullscreen-hint { display: none; }
           <button type="button" class="timer-preset" data-minutes="20">20 min</button>
           <button type="button" class="timer-preset" data-minutes="30">30 min</button>
         </div>
+        <button type="button" class="timer-custom-toggle" id="timerCustomToggle" aria-expanded="false" aria-controls="timerCustomForm">＋ Duración personalizada</button>
+        <form class="timer-custom-form" id="timerCustomForm" novalidate>
+          <div class="timer-custom-row">
+            <div class="timer-custom-field"><label for="timerCustomHours">Horas</label><input id="timerCustomHours" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" autocomplete="off"></div>
+            <div class="timer-custom-field"><label for="timerCustomMinutes">Minutos</label><input id="timerCustomMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="5" autocomplete="off"></div>
+            <div class="timer-custom-field"><label for="timerCustomSeconds">Segundos</label><input id="timerCustomSeconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" autocomplete="off"></div>
+            <button type="submit" class="timer-custom-apply">Aplicar</button>
+          </div>
+          <div class="timer-custom-error" id="timerCustomError" role="status" aria-live="polite"></div>
+        </form>
         <div class="timer-actions"><button type="button" id="timerReset" class="close">Reiniciar</button><button type="button" id="timerStartPause" class="primary">Empezar</button></div>
         <div class="timer-option timer-visibility"><label for="timerVisibilitySelect">Durante la cuenta atrás</label><select id="timerVisibilitySelect"><option value="stay">Mantener visible</option><option value="home">Volver al reloj (3 min)</option></select></div>
       </div>
@@ -642,6 +666,7 @@ body.standalone .fullscreen-hint { display: none; }
       timezone: "Europe/Madrid",
       weatherRefreshMs: 5 * 60 * 1000,
       idleReturnMs: 3 * 60 * 1000,
+      timerMaxSeconds: 99 * 3600 + 59 * 60 + 59,
       calendarRefreshMs: 5 * 60 * 1000,
       menuRefreshMs: 5 * 60 * 1000
     };
@@ -1358,6 +1383,7 @@ body.standalone .fullscreen-hint { display: none; }
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
       if (id === "settingsModal") settingsDirty = false;
+      if (id === "timerModal") setCustomDurationOpen(false);
     }
 
     var rewardStar = document.getElementById("rewardStar");
@@ -1647,7 +1673,7 @@ body.standalone .fullscreen-hint { display: none; }
     function normalizeTimer(saved, fallbackStyle) {
       saved = saved || {};
       var duration = Number(saved.duration);
-      if (!isFinite(duration) || duration < 30 || duration > 1800) duration = 300;
+      if (!isFinite(duration) || duration < 1 || duration > APP_CONFIG.timerMaxSeconds) duration = 300;
       duration = Math.round(duration);
       var remaining = typeof saved.remaining === "number" && isFinite(saved.remaining) ? Math.max(0, Math.min(duration, Math.round(saved.remaining))) : duration;
       var end = typeof saved.end === "number" && isFinite(saved.end) && saved.end > 0 ? saved.end : 0;
@@ -1681,7 +1707,9 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function timerDisplay(seconds) {
-      return pad2(Math.floor(seconds / 60)) + ":" + pad2(seconds % 60);
+      var hours = Math.floor(seconds / 3600);
+      var minutes = Math.floor(seconds / 60) % 60;
+      return (hours ? pad2(hours) + ":" : "") + pad2(minutes) + ":" + pad2(seconds % 60);
     }
 
     // Web Audio is unlocked by a real touch/click, including on old iOS Safari.
@@ -1809,6 +1837,7 @@ body.standalone .fullscreen-hint { display: none; }
       }
       var running = timerState.end > 0, finished = !timerState.remaining;
       var text = timerDisplay(timerState.remaining);
+      document.getElementById("timerRing").classList.toggle("timer-long", timerState.remaining >= 3600);
       var state = finished ? "¡Tiempo terminado!" : running ? "En marcha" : timerState.remaining < timerState.duration ? "En pausa" : "Listo para empezar";
       var countdown = document.getElementById("timerCountdown");
       if (countdown.textContent !== text) countdown.textContent = text;
@@ -1843,16 +1872,69 @@ body.standalone .fullscreen-hint { display: none; }
       var toggle = document.getElementById("timerStartPause");
       toggle.textContent = running ? "Pausar" : finished ? "Repetir" : timerState.remaining < timerState.duration ? "Continuar" : "Empezar";
       var presets = document.querySelectorAll(".timer-preset");
+      var presetMatch = false;
       for (var j = 0; j < presets.length; j++) {
         var selected = Number(presets[j].getAttribute("data-minutes")) * 60 === timerState.duration;
+        if (selected) presetMatch = true;
         presets[j].classList.toggle("selected", selected);
         presets[j].setAttribute("aria-pressed", selected ? "true" : "false");
         presets[j].disabled = running;
       }
+      var custom = document.getElementById("timerCustomToggle");
+      custom.classList.toggle("selected", !presetMatch);
+      custom.disabled = running;
+      toggle.disabled = customDurationOpen();
+    }
+
+    function customDurationOpen() {
+      return document.getElementById("timerCustomForm").classList.contains("open");
+    }
+
+    function setCustomDurationOpen(open) {
+      open = !!open && !timerState.end;
+      var form = document.getElementById("timerCustomForm");
+      var toggle = document.getElementById("timerCustomToggle");
+      if (open) {
+        var duration = timerState.duration;
+        document.getElementById("timerCustomHours").value = String(Math.floor(duration / 3600));
+        document.getElementById("timerCustomMinutes").value = String(Math.floor(duration / 60) % 60);
+        document.getElementById("timerCustomSeconds").value = String(duration % 60);
+      }
+      form.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "− Cerrar personalización" : "＋ Duración personalizada";
+      document.getElementById("timerCustomError").textContent = "";
+      document.getElementById("timerStartPause").disabled = open;
+    }
+
+    function applyCustomDuration(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      if (timerState.end || !customDurationOpen()) return;
+      var ids = ["timerCustomHours", "timerCustomMinutes", "timerCustomSeconds"];
+      var max = [99, 59, 59], values = [];
+      var error = document.getElementById("timerCustomError");
+      for (var i = 0; i < ids.length; i++) {
+        var field = document.getElementById(ids[i]);
+        var raw = String(field.value).trim();
+        var value = raw === "" ? 0 : Number(raw);
+        if ((field.validity && field.validity.badInput) || (raw !== "" && !/^\d+$/.test(raw)) || value < 0 || value > max[i]) {
+          error.textContent = "Introduce horas de 0 a 99 y minutos y segundos de 0 a 59.";
+          return;
+        }
+        values.push(value);
+      }
+      var duration = values[0] * 3600 + values[1] * 60 + values[2];
+      if (!duration) {
+        error.textContent = "Introduce una duración de al menos un segundo.";
+        return;
+      }
+      resetTimer(duration);
+      noteInteraction();
     }
 
     function selectTimerSlot(index) {
       if (index !== 0 && index !== 1 && index !== 2) return;
+      setCustomDurationOpen(false);
       updateTimer();
       timerSelected = index;
       timerState = timerSlots[index];
@@ -1864,6 +1946,9 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function resetTimer(duration) {
+      if (!isFinite(duration) || duration < 1 || duration > APP_CONFIG.timerMaxSeconds) return;
+      duration = Math.round(duration);
+      setCustomDurationOpen(false);
       timerState = { duration: duration, remaining: duration, end: 0, style: timerState.style, keepVisible: timerState.keepVisible !== false };
       if (timerNoticeSlot === timerSelected) document.getElementById("timerNotice").classList.remove("show");
       saveTimer();
@@ -1871,6 +1956,7 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function toggleTimer() {
+      if (customDurationOpen()) return;
       updateTimer();
       if (timerState.end > 0) {
         timerState.end = 0;
@@ -1885,6 +1971,7 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function openTimer() {
+      setCustomDurationOpen(false);
       document.getElementById("timerNotice").classList.remove("show");
       updateTimer();
       document.getElementById("timerSlotSelect").value = String(timerSelected);
@@ -1915,6 +2002,8 @@ body.standalone .fullscreen-hint { display: none; }
     for (var ae = 0; ae < audioGestureEvents.length; ae++) {
       document.addEventListener(audioGestureEvents[ae], function() { prepareTimerAudio(); }, true);
     }
+    document.getElementById("timerCustomToggle").addEventListener("click", function() { setCustomDurationOpen(!customDurationOpen()); });
+    document.getElementById("timerCustomForm").addEventListener("submit", applyCustomDuration);
     document.getElementById("timerStartPause").addEventListener("click", toggleTimer);
     document.getElementById("timerReset").addEventListener("click", function() { resetTimer(timerState.duration); });
     var timerPresetButtons = document.querySelectorAll(".timer-preset");

@@ -397,6 +397,16 @@ body.standalone .fullscreen-hint { display: none; }
 @media (prefers-reduced-motion: reduce) { .flip-old-top, .flip-new-bottom { -webkit-animation: none !important; animation: none !important; } .track, .nav-dot { transition: none; } .celebration.show, .sparkle { animation: none; } }
 @media (min-width: 701px) { .home-card + .home-card { margin-top: 0; } }
 
+/* One full-day checklist, with comfortable touch targets on landscape and portrait tablets. */
+.routine-actions.vacation-routine { flex-wrap: wrap; }
+.routine-actions.vacation-routine .routine-btn { flex: 0 0 calc(20% - 10px); margin-bottom: 7px; min-height: 84px; padding: 9px 4px; }
+.routine-actions.vacation-routine .routine-btn .icon { font-size: 30px; }
+.routine-actions.vacation-routine .routine-btn .label { font-size: 14px; margin-top: 5px; }
+@media (max-width: 700px) {
+  .routine-actions.vacation-routine .routine-btn { flex-basis: calc(33.333% - 10px); }
+  .routine-actions.vacation-routine .routine-btn .label { font-size: 13px; }
+}
+
 /* El mundo del tiempo: local, touch-first, no external assets, Safari 12. */
 .time-game-launch { display:flex; align-items:center; width:100%; padding:11px 15px; margin:0 0 12px; border:1px solid #7d9de2; border-radius:16px; background:linear-gradient(115deg,#314a8b,#263752 85%); color:#fff; text-align:left; }
 .time-game-launch .launch-art { font-size:37px; margin-right:12px; }
@@ -840,7 +850,7 @@ body.standalone .fullscreen-hint { display: none; }
         <h3 class="settings-section-title connection">Rutina · Iris</h3>
         <div class="setting-row">
           <label for="irisVacationInput">Modo vacaciones</label>
-          <div><select id="irisVacationInput"><option value="on">Activado</option><option value="off">Desactivado</option></select><p class="hint">Añade la siesta y una actividad o juego a la rutina del día. La rutina de noche no cambia.</p></div>
+          <div><select id="irisVacationInput"><option value="on">Activado</option><option value="off">Desactivado</option></select><p class="hint">Reúne la rutina de mañana y noche, la siesta y una actividad o juego en una única lista para todo el día.</p></div>
         </div>
         <h3 class="settings-section-title connection">El mundo del tiempo · Iris</h3>
         <div class="setting-row">
@@ -1695,24 +1705,33 @@ body.standalone .fullscreen-hint { display: none; }
     };
 
     ROUTINES.vacation = {
-      title: "Rutina del día · Vacaciones",
-      tasks: ROUTINES.day.tasks.concat([
+      title: "Rutina de vacaciones · Todo el día",
+      tasks: [
+        { id: "dientes", icon: "😁", label: "☀️ Dientes" },
+        { id: "nariz", icon: "👃", label: "☀️ Nariz" },
+        { id: "ropa", icon: "👕", label: "Ropa" },
         { id: "siesta", icon: "😴", label: "Hacer siesta" },
-        { id: "actividad", icon: "🧩", label: "Actividad o juego" }
-      ])
+        { id: "actividad", icon: "🧩", label: "Actividad o juego" },
+        { id: "night-juguetes", icon: "🧸", label: "Juguetes" },
+        { id: "night-pipi", icon: "🚽", label: "Pipí" },
+        { id: "night-dientes", icon: "😁", label: "🌙 Dientes" },
+        { id: "night-nariz", icon: "👃", label: "🌙 Nariz" },
+        { id: "night-pijama", icon: "🌙", label: "Pijama" }
+      ]
     };
 
     function getRoutineMode() {
+      if (displayPrefs.irisVacation) return "vacation";
       var now = new Date();
       var current = now.getHours() + now.getMinutes() / 60;
-      if (current >= 6 && current < 18) return displayPrefs.irisVacation ? "vacation" : "day";
+      if (current >= 6 && current < 18) return "day";
       return "night";
     }
 
     function routineKey(mode) {
       var now = new Date();
-      if (mode === "night" && now.getHours() < 6) now.setDate(now.getDate() - 1);
-      return "routine-" + (mode === "vacation" ? "day" : mode) + "-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+      if ((mode === "night" || mode === "vacation") && now.getHours() < 6) now.setDate(now.getDate() - 1);
+      return "routine-" + mode + "-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
     }
 
     function updateRoutineMode() {
@@ -1729,6 +1748,7 @@ body.standalone .fullscreen-hint { display: none; }
 
       document.getElementById("routineModeLabel").textContent = routine.title;
       routineActions.innerHTML = "";
+      routineActions.classList.toggle("vacation-routine", mode === "vacation");
 
       for (var i = 0; i < routine.tasks.length; i++) {
         var task = routine.tasks[i];
@@ -1755,8 +1775,20 @@ body.standalone .fullscreen-hint { display: none; }
 
     function getRoutineButtons() { return document.querySelectorAll(".routine-btn"); }
 
+    function readStoredRoutine(key) {
+      try {
+        var saved = JSON.parse(localStorage.getItem(key) || "{}");
+        return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+      } catch (e) { return {}; }
+    }
+
     function readRoutineState() {
-      try { return JSON.parse(localStorage.getItem(currentRoutineKey) || "{}") || {}; } catch (e) { return {}; }
+      if (currentRoutineMode !== "vacation") return readStoredRoutine(currentRoutineKey);
+      // The combined checklist shares the existing day/night marks for the same routine date.
+      var day = readStoredRoutine(currentRoutineKey.replace("routine-vacation-", "routine-day-"));
+      var night = readStoredRoutine(currentRoutineKey.replace("routine-vacation-", "routine-night-"));
+      Object.keys(night).forEach(function(key) { day["night-" + key] = night[key]; });
+      return day;
     }
 
     function loadRoutineState() {
@@ -1772,14 +1804,23 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function saveRoutineState() {
-      // Preserve hidden vacation checkmarks if the mode is changed during the day.
-      var state = readRoutineState();
+      var vacation = currentRoutineMode === "vacation";
+      var dayKey = vacation ? currentRoutineKey.replace("routine-vacation-", "routine-day-") : currentRoutineKey;
+      var nightKey = vacation ? currentRoutineKey.replace("routine-vacation-", "routine-night-") : "";
+      // Retain hidden checkmarks across changes of mode, and keep morning and evening distinct.
+      var state = readStoredRoutine(dayKey);
+      var night = vacation ? readStoredRoutine(nightKey) : {};
       var buttons = getRoutineButtons();
       for (var i = 0; i < buttons.length; i++) {
         var task = buttons[i].getAttribute("data-task");
-        state[task] = buttons[i].classList.contains("done");
+        var done = buttons[i].classList.contains("done");
+        if (vacation && task.indexOf("night-") === 0) night[task.slice(6)] = done;
+        else state[task] = done;
       }
-      try { localStorage.setItem(currentRoutineKey, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(dayKey, JSON.stringify(state));
+        if (vacation) localStorage.setItem(nightKey, JSON.stringify(night));
+      } catch (e) {}
     }
 
     function checkRoutineComplete(showCelebration) {

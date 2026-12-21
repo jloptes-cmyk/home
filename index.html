@@ -626,7 +626,7 @@ body.standalone .fullscreen-hint { display: none; }
         <section class="page" id="pageIris" aria-label="Iris" aria-hidden="true">
           <div class="page-inner iris-inner">
             <header class="page-header">
-              <div><h1 class="page-title">Hola, Iris</h1><p class="page-subtitle">¿Qué hacemos hoy?</p></div>
+              <div><h1 class="page-title">Hola, Iris</h1><p class="page-subtitle" id="irisSubtitle">¿Qué hacemos hoy?</p></div>
               <div class="iris-header-actions">
                 <button type="button" class="timer-launch" id="openTimerButton">⏱ <span id="timerLaunchLabel">Temporizador</span></button>
                 <span class="header-date" id="irisDate"></span>
@@ -836,6 +836,11 @@ body.standalone .fullscreen-hint { display: none; }
         <div class="setting-row">
           <label for="hourlyChimeInput">Campanada horaria</label>
           <div><select id="hourlyChimeInput"><option value="on">Activada · 08:00–22:00</option><option value="off">Desactivada</option></select><p class="hint">Ding-dong a cada hora en punto, incluidas las 22:00. Tras recargar, toca una vez la pantalla para activar el sonido.</p><button class="sound-preview" type="button" id="testHourlySound">♪ Probar campanada</button></div>
+        </div>
+        <h3 class="settings-section-title connection">Rutina · Iris</h3>
+        <div class="setting-row">
+          <label for="irisVacationInput">Modo vacaciones</label>
+          <div><select id="irisVacationInput"><option value="on">Activado</option><option value="off">Desactivado</option></select><p class="hint">Añade la siesta y una actividad o juego a la rutina del día. La rutina de noche no cambia.</p></div>
         </div>
         <h3 class="settings-section-title connection">El mundo del tiempo · Iris</h3>
         <div class="setting-row">
@@ -1689,22 +1694,33 @@ body.standalone .fullscreen-hint { display: none; }
       }
     };
 
+    ROUTINES.vacation = {
+      title: "Rutina del día · Vacaciones",
+      tasks: ROUTINES.day.tasks.concat([
+        { id: "siesta", icon: "😴", label: "Hacer siesta" },
+        { id: "actividad", icon: "🧩", label: "Actividad o juego" }
+      ])
+    };
+
     function getRoutineMode() {
       var now = new Date();
       var current = now.getHours() + now.getMinutes() / 60;
-      if (current >= 6 && current < 18) return "day";
+      if (current >= 6 && current < 18) return displayPrefs.irisVacation ? "vacation" : "day";
       return "night";
     }
 
     function routineKey(mode) {
       var now = new Date();
       if (mode === "night" && now.getHours() < 6) now.setDate(now.getDate() - 1);
-      return "routine-" + mode + "-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+      return "routine-" + (mode === "vacation" ? "day" : mode) + "-" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
     }
 
     function updateRoutineMode() {
       var mode = getRoutineMode();
       var key = routineKey(mode);
+      var subtitle = document.getElementById("irisSubtitle");
+      var subtitleText = displayPrefs.irisVacation ? "¡Estamos de vacaciones!" : "¿Qué hacemos hoy?";
+      if (subtitle.textContent !== subtitleText) subtitle.textContent = subtitleText;
       if (mode === currentRoutineMode && key === currentRoutineKey && routineActions.children.length) return;
 
       currentRoutineMode = mode;
@@ -1739,10 +1755,12 @@ body.standalone .fullscreen-hint { display: none; }
 
     function getRoutineButtons() { return document.querySelectorAll(".routine-btn"); }
 
-    function loadRoutineState() {
-      var saved = {};
-      try { saved = JSON.parse(localStorage.getItem(routineKey(currentRoutineMode)) || "{}"); } catch (e) {}
+    function readRoutineState() {
+      try { return JSON.parse(localStorage.getItem(currentRoutineKey) || "{}") || {}; } catch (e) { return {}; }
+    }
 
+    function loadRoutineState() {
+      var saved = readRoutineState();
       var buttons = getRoutineButtons();
       for (var i = 0; i < buttons.length; i++) {
         var task = buttons[i].getAttribute("data-task");
@@ -1754,13 +1772,14 @@ body.standalone .fullscreen-hint { display: none; }
     }
 
     function saveRoutineState() {
-      var state = {};
+      // Preserve hidden vacation checkmarks if the mode is changed during the day.
+      var state = readRoutineState();
       var buttons = getRoutineButtons();
       for (var i = 0; i < buttons.length; i++) {
         var task = buttons[i].getAttribute("data-task");
         state[task] = buttons[i].classList.contains("done");
       }
-      try { localStorage.setItem(routineKey(currentRoutineMode), JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(currentRoutineKey, JSON.stringify(state)); } catch (e) {}
     }
 
     function checkRoutineComplete(showCelebration) {
@@ -1827,7 +1846,7 @@ body.standalone .fullscreen-hint { display: none; }
       var saved = {};
       try { saved = JSON.parse(localStorage.getItem("home-display-v1") || "{}") || {}; } catch (e) {}
       return { style: ["minimal","retro","classic","analog"].indexOf(saved.style) >= 0 ? saved.style : "minimal",
-        night: saved.night !== false, voice: saved.voice !== false, format: saved.format === "12" ? "12" : "24", hourlyChime: saved.hourlyChime !== false };
+        night: saved.night !== false, voice: saved.voice !== false, format: saved.format === "12" ? "12" : "24", hourlyChime: saved.hourlyChime !== false, irisVacation: saved.irisVacation !== false };
     }
 
     function applyDisplayPrefs() {
@@ -1849,12 +1868,14 @@ body.standalone .fullscreen-hint { display: none; }
         night: document.getElementById("nightModeInput").value !== "off",
         voice: document.getElementById("clockVoiceInput").value !== "off",
         format: document.getElementById("clockFormatInput").value === "12" ? "12" : "24",
-        hourlyChime: document.getElementById("hourlyChimeInput").value !== "off" };
+        hourlyChime: document.getElementById("hourlyChimeInput").value !== "off",
+        irisVacation: document.getElementById("irisVacationInput").value !== "off" };
       try { localStorage.setItem("home-display-v1", JSON.stringify(displayPrefs)); } catch (e) {}
       if (!displayPrefs.voice) {
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
       }
       applyDisplayPrefs();
+      updateRoutineMode();
     }
 
     function updateAnalogClock(now) {
@@ -2282,6 +2303,7 @@ body.standalone .fullscreen-hint { display: none; }
       document.getElementById("nightModeInput").value = displayPrefs.night ? "auto" : "off";
       document.getElementById("clockVoiceInput").value = displayPrefs.voice ? "on" : "off";
       document.getElementById("hourlyChimeInput").value = displayPrefs.hourlyChime ? "on" : "off";
+      document.getElementById("irisVacationInput").value = displayPrefs.irisVacation ? "on" : "off";
       var backendUrlInput = document.getElementById("backendUrlInput");
       var apiTokenInput = document.getElementById("apiTokenInput");
       if (backendUrlInput) backendUrlInput.value = getSavedBackendUrl();
